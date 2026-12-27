@@ -16,6 +16,16 @@ namespace ServiceBricks.Xunit
             SystemManager = ServiceBricksSystemManager.GetSystemManager(typeof(ApiStartup));
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StartTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+        }
+
         public class ApiStartup : ServiceBricks.Startup
         {
             public ApiStartup(IConfiguration configuration) : base(configuration)
@@ -186,10 +196,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task ApiServiceCallStorageSuccess()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);
@@ -247,10 +255,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task ApiServiceCallStorageSuccessAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);

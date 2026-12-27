@@ -14,6 +14,16 @@ namespace ServiceBricks.Xunit
             SystemManager = ServiceBricksSystemManager.GetSystemManager(typeof(ServiceBricksStartup));
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StartTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+        }
+
         public class ExampleStorageRepository : IStorageRepository<ExampleDomain>
         {
             public bool CreateCalled = false;
@@ -105,10 +115,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task DomainCallStorageSuccess()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
@@ -150,10 +158,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task DomainCallStorageSuccessAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
@@ -194,10 +200,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task DomainCallEventsSuccess()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
@@ -239,10 +243,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task DomainCallEventsSuccessAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();

@@ -10,11 +10,19 @@ namespace ServiceBricks.Xunit
 
         public virtual ITestManager<TDto> TestManager { get; set; }
 
-        protected virtual ServiceQueryRequest GetDefaultServiceQueryRequest()
+        public virtual ServiceQueryRequest GetDefaultServiceQueryRequest()
         {
             return new ServiceQueryRequestBuilder()
                 .Paging(1, int.MaxValue, true)
                 .Build();
+        }
+
+        public virtual async Task StartTestAsync()
+        {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
         #region Async
@@ -22,10 +30,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -38,12 +44,7 @@ namespace ServiceBricks.Xunit
         }
 
         public virtual async Task<TDto> CreateBaseReturnResponseAsync(TDto model)
-        {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
-
+        {            
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
             //Call GetAll
@@ -80,10 +81,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -96,10 +95,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -112,10 +109,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_TwoReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0;
             //Call GetAll before creating (possible pre-populated)
@@ -144,10 +139,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task CreateAck_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -160,12 +153,7 @@ namespace ServiceBricks.Xunit
         }
 
         public virtual async Task<TDto> CreateAckBaseReturnResponseAsync(TDto model)
-        {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
-
+        {            
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
             //Call GetAll
@@ -226,10 +214,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task CreateAck_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -242,10 +228,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task CreateAck_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -259,10 +243,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetAll_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0; //possibly pre-populated
             List<TDto> existingList = new List<TDto>();
@@ -293,10 +275,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetAll_MaxDataAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
@@ -327,10 +307,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetItem_NullStringReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call GetItem
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -344,10 +322,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetItem_EmptyStringReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call GetItem
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -361,10 +337,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetItem_NotFoundReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetObjectNotFound();
 
@@ -383,10 +357,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetAllPaging_MultiReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var maxmodel = TestManager.GetMaximumDataObject();
             var maxdto = await CreateBaseReturnResponseAsync(maxmodel);
@@ -476,10 +448,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call Update
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -490,11 +460,8 @@ namespace ServiceBricks.Xunit
             Assert.True(respUpdate.Error);
         }
 
-        protected virtual async Task UpdateNoChangeBaseReturnResponseAsync(TDto model)
+        public virtual async Task UpdateNoChangeBaseReturnResponseAsync(TDto model)
         {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
             //Call Update
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             var respUpdate = await client.UpdateAsync(model);
@@ -508,10 +475,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_NoChange_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -526,10 +491,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_NoChange_MaxDataAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -541,11 +504,8 @@ namespace ServiceBricks.Xunit
             await DeleteBaseReturnResponseAsync(dto);
         }
 
-        protected virtual async Task UpdateBaseReturnResponseAsync(TDto model)
+        public virtual async Task UpdateBaseReturnResponseAsync(TDto model)
         {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //Update the object
             if (model == null)
@@ -564,10 +524,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -580,10 +538,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -598,10 +554,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call UpdateAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -612,11 +566,8 @@ namespace ServiceBricks.Xunit
             Assert.True(respUpdateAck.Error);
         }
 
-        protected virtual async Task UpdateAckNoChangeBaseReturnResponseAsync(TDto model)
-        {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
+        public virtual async Task UpdateAckNoChangeBaseReturnResponseAsync(TDto model)
+        {            
             //Call UpdateAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             var respUpdateAck = await client.UpdateAckAsync(model);
@@ -628,10 +579,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_NoChange_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -646,10 +595,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_NoChange_MaxDataAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -661,11 +608,8 @@ namespace ServiceBricks.Xunit
             await DeleteBaseReturnResponseAsync(dto);
         }
 
-        protected virtual async Task UpdateAckBaseReturnResponseAsync(TDto model)
-        {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
+        public virtual async Task UpdateAckBaseReturnResponseAsync(TDto model)
+        {            
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //UpdateAck the object
             if (model == null)
@@ -682,10 +626,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -698,10 +640,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -712,11 +652,8 @@ namespace ServiceBricks.Xunit
         }
 
 
-        protected virtual async Task DeleteBaseReturnResponseAsync(TDto model)
+        public virtual async Task DeleteBaseReturnResponseAsync(TDto model)
         {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
             //Call Delete
@@ -734,10 +671,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Delete_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -748,10 +683,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Delete_MaxDataAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -762,10 +695,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task QueryReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
@@ -812,10 +743,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Query_ByPropertiesReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -840,10 +769,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call Patch
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -854,13 +781,8 @@ namespace ServiceBricks.Xunit
             Assert.True(respPatch.Error);
         }
 
-        protected virtual async Task PatchNoChangeBaseReturnResponseAsync(TDto model)
+        public virtual async Task PatchNoChangeBaseReturnResponseAsync(TDto model)
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
-
             //Call Patch
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             var respPatch = await client.PatchAsync(model.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<TDto>());
@@ -872,10 +794,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_NoChange_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -890,10 +810,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_NoChange_MaxDataAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -905,11 +823,8 @@ namespace ServiceBricks.Xunit
             await DeleteBaseReturnResponseAsync(dto);
         }
 
-        protected virtual async Task PatchBaseReturnResponseAsync(TDto model)
+        public virtual async Task PatchBaseReturnResponseAsync(TDto model)
         {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //Patch the object
             if (model == null)
@@ -932,10 +847,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -948,10 +861,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -965,10 +876,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call PatchAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -979,13 +888,8 @@ namespace ServiceBricks.Xunit
             Assert.True(respPatchAck.Error);
         }
 
-        protected virtual async Task PatchAckNoChangeBaseReturnResponseAsync(TDto model)
-        {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
-
+        public virtual async Task PatchAckNoChangeBaseReturnResponseAsync(TDto model)
+        {            
             //Call PatchAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             var respPatchAck = await client.PatchAckAsync(model.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<TDto>());
@@ -996,10 +900,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_NoChange_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1014,10 +916,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_NoChange_MaxDataAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -1029,11 +929,8 @@ namespace ServiceBricks.Xunit
             await DeleteBaseReturnResponseAsync(dto);
         }
 
-        protected virtual async Task PatchAckBaseReturnResponseAsync(TDto model)
+        public virtual async Task PatchAckBaseReturnResponseAsync(TDto model)
         {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //PatchAck the object
             if (model == null)
@@ -1055,10 +952,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -1071,10 +966,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = await CreateBaseReturnResponseAsync(model);
@@ -1088,10 +981,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Validate_NullDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -1103,8 +994,8 @@ namespace ServiceBricks.Xunit
             Assert.True(respValidate.Error);
         }
 
-        
-        protected virtual async Task ValidateBaseReturnResponseAsync(TDto model)
+
+        public virtual async Task ValidateBaseReturnResponseAsync(TDto model)
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             
@@ -1117,10 +1008,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Validate_MinDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1130,10 +1019,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Validate_MaxDataReturnResponseAsync()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -1149,10 +1036,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -1164,7 +1049,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respCreate.Error);
         }
 
-        protected virtual TDto CreateBaseReturnResponse(TDto model)
+        public virtual TDto CreateBaseReturnResponse(TDto model)
         {
             
             int existingCount = 0;
@@ -1203,10 +1088,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1219,10 +1102,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -1235,10 +1116,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Create_TwoReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0;
             //Call GetAll before creating (possible pre-populated)
@@ -1266,10 +1145,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task CreateAck_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -1281,7 +1158,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respCreateAck.Error);
         }
 
-        protected virtual TDto CreateAckBaseReturnResponse(TDto model)
+        public virtual TDto CreateAckBaseReturnResponse(TDto model)
         {            
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
@@ -1341,10 +1218,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task CreateAck_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1357,10 +1232,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task CreateAck_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -1375,10 +1248,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetAll_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0; //possibly pre-populated
             List<TDto> existingList = new List<TDto>();
@@ -1409,10 +1280,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetAll_MaxData()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
@@ -1443,10 +1312,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetItem_NullStringReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call GetItem
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -1460,10 +1327,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetItem_EmptyStringReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call GetItem
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -1477,10 +1342,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetItem_NotFoundReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetObjectNotFound();
 
@@ -1502,10 +1365,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task GetAllPaging_MultiReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var minmodel = TestManager.GetMinimumDataObject();
             var mindto = CreateBaseReturnResponse(minmodel);
@@ -1595,10 +1456,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call Update
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -1609,11 +1468,8 @@ namespace ServiceBricks.Xunit
             Assert.True(respUpdate.Error);
         }
 
-        protected virtual void UpdateNoChangeBaseReturnResponse(TDto model)
+        public virtual void UpdateNoChangeBaseReturnResponse(TDto model)
         {
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-
             //Call Update
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             var respUpdate = client.Update(model);
@@ -1627,10 +1483,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_NoChange_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1645,10 +1499,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_NoChange_MaxData()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -1660,7 +1512,7 @@ namespace ServiceBricks.Xunit
             DeleteBaseReturnResponse(dto);
         }
 
-        protected virtual void UpdateBaseReturnResponse(TDto model)
+        public virtual void UpdateBaseReturnResponse(TDto model)
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //Update the object
@@ -1680,10 +1532,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -1696,10 +1546,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Update_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -1713,10 +1561,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call UpdateAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -1727,7 +1573,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respUpdateAck.Error);
         }
 
-        protected virtual void UpdateAckNoChangeBaseReturnResponse(TDto model)
+        public virtual void UpdateAckNoChangeBaseReturnResponse(TDto model)
         {
 
             //Call UpdateAck
@@ -1740,10 +1586,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_NoChange_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1758,10 +1602,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_NoChange_MaxData()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -1773,7 +1615,7 @@ namespace ServiceBricks.Xunit
             DeleteBaseReturnResponse(dto);
         }
 
-        protected virtual void UpdateAckBaseReturnResponse(TDto model)
+        public virtual void UpdateAckBaseReturnResponse(TDto model)
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //UpdateAck the object
@@ -1791,10 +1633,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -1807,10 +1647,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task UpdateAck_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -1820,7 +1658,7 @@ namespace ServiceBricks.Xunit
             DeleteBaseReturnResponse(dto);
         }
 
-        protected virtual void DeleteBaseReturnResponse(TDto model)
+        public virtual void DeleteBaseReturnResponse(TDto model)
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -1839,10 +1677,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Delete_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -1853,10 +1689,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Delete_MaxData()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -1867,10 +1701,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task QueryReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
@@ -1917,10 +1749,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Query_ByPropertiesReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -1945,10 +1775,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call Patch
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -1959,7 +1787,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respPatch.Error);
         }
 
-        protected virtual void PatchNoChangeBaseReturnResponse(TDto model)
+        public virtual void PatchNoChangeBaseReturnResponse(TDto model)
         {
 
             //Call Patch
@@ -1973,10 +1801,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_NoChange_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -1991,10 +1817,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_NoChange_MaxData()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -2006,7 +1830,7 @@ namespace ServiceBricks.Xunit
             DeleteBaseReturnResponse(dto);
         }
 
-        protected virtual void PatchBaseReturnResponse(TDto model) 
+        public virtual void PatchBaseReturnResponse(TDto model) 
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //Patch the object
@@ -2030,10 +1854,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -2046,10 +1868,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Patch_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -2063,10 +1883,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             //Call PatchAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -2077,7 +1895,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respPatchAck.Error);
         }
 
-        protected virtual void PatchAckNoChangeBaseReturnResponse(TDto model)
+        public virtual void PatchAckNoChangeBaseReturnResponse(TDto model)
         {
             //Call PatchAck
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
@@ -2089,10 +1907,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_NoChange_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -2107,10 +1923,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_NoChange_MaxData()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 
@@ -2122,7 +1936,7 @@ namespace ServiceBricks.Xunit
             DeleteBaseReturnResponse(dto);
         }
 
-        protected virtual void PatchAckBaseReturnResponse(TDto model)
+        public virtual void PatchAckBaseReturnResponse(TDto model)
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
             //PatchAck the object
@@ -2145,10 +1959,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -2161,10 +1973,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PatchAck_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
             var dto = CreateBaseReturnResponse(model);
@@ -2177,10 +1987,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Validate_NullDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -2192,7 +2000,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respValidate.Error);
         }
 
-        protected virtual void ValidateBaseReturnResponse(TDto model)
+        public virtual void ValidateBaseReturnResponse(TDto model)
         {
             var client = TestManager.GetClientReturnResponse(SystemManager.ServiceProvider);
 
@@ -2206,10 +2014,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Validate_MinDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMinimumDataObject();
 
@@ -2219,10 +2025,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task Validate_MaxDataReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var model = TestManager.GetMaximumDataObject();
 

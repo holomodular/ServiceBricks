@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Version>1.5.0-a</Version>
+		<Version>1.5.0-b</Version>
 		<Description>The open source microservices platform. Visit https://ServiceBricks.com to learn more.</Description>
 		<PackageId>ServiceBricks.Xunit</PackageId>
 		<Title>ServiceBricks.Xunit</Title>
@@ -24,15 +24,17 @@
 		<RepositoryType>git</RepositoryType>
 		<RepositoryUrl>https://github.com/holomodular/ServiceBricks</RepositoryUrl>
 		<IsPackable>True</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<IsTestingPlatformApplication>false</IsTestingPlatformApplication>
 	</PropertyGroup>
 	<ItemGroup>
 		<None Include="..\..\..\README.md" Pack="True" PackagePath="\" />
 		<None Include="..\..\..\Icon.png" Pack="True" PackagePath="\" />
 	</ItemGroup>
 	<ItemGroup>
-		<!--  <ProjectReference Include="..\ServiceBricks\ServiceBricks.csproj" /> -->
-		<PackageReference Include="ServiceBricks" Version="[1.5.0-a,2.0.0)" />
-	</ItemGroup>
+		<!-- <ProjectReference Include="..\ServiceBricks\ServiceBricks.csproj" /> -->
+	<PackageReference Include="ServiceBricks" Version="[1.5.0-b,2.0.0)" />
+</ItemGroup>
 	<!-- 
 	<ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
 		<PackageReference Include="Microsoft.AspNetCore.TestHost" Version="6.0.36" />

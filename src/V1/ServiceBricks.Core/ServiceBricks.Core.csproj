@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Version>1.5.0-a</Version>
+		<Version>1.5.0-b</Version>
 		<Description>The open source microservices platform. Visit https://ServiceBricks.com to learn more.</Description>
 		<PackageId>ServiceBricks.Core</PackageId>
 		<Title>ServiceBricks.Core</Title>
@@ -31,8 +31,8 @@
 		<None Include="..\..\..\Icon.png" Pack="True" PackagePath="\" />
 	</ItemGroup>
 	<ItemGroup>
-		<!-- <ProjectReference Include="..\ServiceBricks\ServiceBricks.csproj" /> -->
-		 <PackageReference Include="ServiceBricks" Version="[1.5.0-a,2.0.0)" />
+		<!-- <ProjectReference Include="..\ServiceBricks\ServiceBricks.csproj" />  -->
+	<PackageReference Include="ServiceBricks" Version="[1.5.0-b,2.0.0)" />
 	</ItemGroup>	
 	<ItemGroup>							
 		<PackageReference Include="MongoDB.Driver" Version="3.14.2" />

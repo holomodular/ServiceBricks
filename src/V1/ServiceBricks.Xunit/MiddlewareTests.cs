@@ -15,6 +15,16 @@ namespace ServiceBricks.Xunit
             SystemManager = ServiceBricksSystemManager.GetSystemManager(typeof(ServiceBricksStartup));
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StartTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+        }
+
         public class TestHttpContextAccessor : IHttpContextAccessor
         {
             public TestHttpContextAccessor()
@@ -28,10 +38,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PropogateExceptionTest()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
@@ -64,10 +72,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PropogateExceptionTestReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
@@ -100,10 +106,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task TrapExceptionTest()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
@@ -136,10 +140,8 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task TrapExceptionTestReturnResponse()
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+            // Always call to start testing
+            await StartTestAsync();
 
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
