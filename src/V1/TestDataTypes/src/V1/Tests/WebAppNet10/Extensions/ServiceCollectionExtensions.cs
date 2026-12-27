@@ -11,7 +11,7 @@ namespace WebApp.Extensions
         {
             services.AddControllers().AddNewtonsoftJson();
             services.AddRazorPages();
-            services.AddControllersWithViews().AddRazorRuntimeCompilation();
+            services.AddControllersWithViews();
             services.AddCors();
             services.AddMvc();
 
@@ -35,7 +35,7 @@ namespace WebApp.Extensions
             {
                 options.GroupNameFormat = "'v'VVV";
                 options.SubstituteApiVersionInUrl = true;
-            });
+            }).AddMvc();
             services.AddSwaggerGen(options =>
             {
                 options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme

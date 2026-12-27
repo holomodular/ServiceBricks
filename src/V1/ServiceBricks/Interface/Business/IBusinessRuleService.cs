@@ -17,7 +17,7 @@
         /// </summary>
         /// <param name="domainEvent"></param>
         /// <returns></returns>
-        Task<IResponse> ExecuteEventAsync(IDomainEvent domainEvent);
+        Task<IResponse> ExecuteEventAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Execute a Domain Process.
@@ -31,7 +31,7 @@
         /// </summary>
         /// <param name="domainProcess"></param>
         /// <returns></returns>
-        Task<IResponse> ExecuteProcessAsync(IDomainProcess domainProcess);
+        Task<IResponse> ExecuteProcessAsync(IDomainProcess domainProcess, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Execute business rules against the context.
@@ -45,7 +45,7 @@
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-        Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context);
+        Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Execute business rules against the context, along with additonal business rules.
@@ -61,6 +61,6 @@
         /// <param name="context"></param>
         /// <param name="additionalRules"></param>
         /// <returns></returns>
-        Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context, System.Collections.Generic.IList<IBusinessRule> additionalRules);
+        Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context, System.Collections.Generic.IList<IBusinessRule> additionalRules, CancellationToken cancellationToken = default);
     }
 }

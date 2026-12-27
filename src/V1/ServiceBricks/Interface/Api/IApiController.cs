@@ -11,12 +11,6 @@ namespace ServiceBricks
     public partial interface IApiController<TDto>
         where TDto : class
     {
-        /// <summary>
-        /// Create
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        ActionResult Create(TDto dto);
 
         /// <summary>
         /// Create
@@ -24,13 +18,7 @@ namespace ServiceBricks
         /// <param name="dto"></param>
         /// <returns></returns>
         Task<ActionResult> CreateAsync(TDto dto, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Create
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        ActionResult CreateAck(TDto dto);
+     
 
         /// <summary>
         /// Create
@@ -39,26 +27,14 @@ namespace ServiceBricks
         /// <returns></returns>
         Task<ActionResult> CreateAckAsync(TDto dto, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Update
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        ActionResult Update(TDto dto);
-
+        
         /// <summary>
         /// Update
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
         Task<ActionResult> UpdateAsync(TDto dto, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Update
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        ActionResult UpdateAck(TDto dto);
+       
 
         /// <summary>
         /// Update
@@ -72,21 +48,8 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="storageKey"></param>
         /// <returns></returns>
-        ActionResult Delete(string storageKey);
-
-        /// <summary>
-        /// Delete
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
         Task<ActionResult> DeleteAsync(string storageKey, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Get
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        ActionResult Get(string storageKey);
 
         /// <summary>
         /// Get
@@ -96,26 +59,12 @@ namespace ServiceBricks
         Task<ActionResult> GetAsync(string storageKey, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Query
+        /// ServiceQuery
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        ActionResult Query(ServiceQueryRequest request);
+        Task<ActionResult> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Query
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        Task<ActionResult> QueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        ActionResult Patch(string storageKey, JsonPatchDocument<TDto> patchDocument);
 
         /// <summary>
         /// Patch
@@ -131,22 +80,7 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <param name="patchDocument"></param>
         /// <returns></returns>
-        ActionResult PatchAck(string storageKey, JsonPatchDocument<TDto> patchDocument);
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        Task<ActionResult> PatchAckAsync(string storageKey, JsonPatchDocument<TDto> patchDocument, CancellationToken cancellationToken = default);
-        
-        /// <summary>
-        /// Validate
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        ActionResult Validate(TDto dto);
+        Task<ActionResult> PatchAckAsync(string storageKey, JsonPatchDocument<TDto> patchDocument, CancellationToken cancellationToken = default);       
 
         /// <summary>
         /// Validate

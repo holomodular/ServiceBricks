@@ -79,8 +79,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task RegisterOne()
+        public virtual async Task RegisterOne()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
 
             int currentCount = registry.GetKeys().Count;
@@ -94,13 +99,17 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
-
-            return Task.CompletedTask;
+            
         }
 
         [Fact]
-        public virtual Task RegisterTwo()
+        public virtual async Task RegisterTwo()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
 
             int currentCount = registry.GetKeys().Count;
@@ -117,12 +126,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
-        public virtual Task RegisterDuplicate()
+        public virtual async Task RegisterDuplicate()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
 
             int currentCount = registry.GetKeys().Count;
@@ -135,12 +148,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
-        public virtual Task UnRegister()
+        public virtual async Task UnRegister()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
 
             int currentCount = registry.GetKeys().Count;
@@ -150,12 +167,16 @@ namespace ServiceBricks.Xunit
             var list = registry.GetKeys();
             Assert.True(list.Count == currentCount, string.Join(",", list.Select(x => x.FullName)));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
-        public virtual Task UnRegisterItem()
+        public virtual async Task UnRegisterItem()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
 
             int currentCount = registry.GetKeys().Count;
@@ -165,12 +186,16 @@ namespace ServiceBricks.Xunit
             var list = registry.GetKeys();
             Assert.True(list.Count == currentCount);
 
-            return Task.CompletedTask;
         }
 
         [Fact]
-        public virtual Task RegisterTwoUnRegisterOne()
+        public virtual async Task RegisterTwoUnRegisterOne()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
 
             int currentCount = registry.GetKeys().Count;
@@ -186,13 +211,16 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
-
-            return Task.CompletedTask;
         }
 
         [Fact]
-        public virtual Task ServiceSuccess()
+        public virtual async Task ServiceSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(SuccessBusinessRule));
@@ -206,12 +234,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ServiceSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(SuccessBusinessRule));
@@ -219,7 +251,7 @@ namespace ServiceBricks.Xunit
             BusinessRuleContext context = new BusinessRuleContext();
             context.Object = new ExampleDto();
 
-            var response = await businessRuleService.ExecuteRulesAsync(context);
+            var response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
             Assert.True(response.Success);
 
             // Cleanup
@@ -227,8 +259,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ServiceError()
+        public virtual async Task ServiceError()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -241,13 +278,16 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
-
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ServiceErrorAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -255,7 +295,7 @@ namespace ServiceBricks.Xunit
             BusinessRuleContext context = new BusinessRuleContext();
             context.Object = new ExampleDto();
 
-            var response = await businessRuleService.ExecuteRulesAsync(context);
+            var response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Cleanup
@@ -263,8 +303,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ServiceExceptionError()
+        public virtual async Task ServiceExceptionError()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ThrowExceptionBusinessRule));
@@ -278,12 +323,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ServiceExceptionErrorAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ThrowExceptionBusinessRule));
@@ -291,7 +340,7 @@ namespace ServiceBricks.Xunit
             BusinessRuleContext context = new BusinessRuleContext();
             context.Object = new ExampleDto();
 
-            var response = await businessRuleService.ExecuteRulesAsync(context);
+            var response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Cleanup
@@ -299,8 +348,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ServiceErrorExcludedBuiltIn()
+        public virtual async Task ServiceErrorExcludedBuiltIn()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -315,12 +369,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ServiceErrorExcludedBuiltInAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -329,7 +387,7 @@ namespace ServiceBricks.Xunit
             BusinessRuleContext context = new BusinessRuleContext();
             context.Object = new ExampleDto();
 
-            var response = await businessRuleService.ExecuteRulesAsync(context);
+            var response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
             Assert.True(response.Success);
 
             // Cleanup
@@ -337,8 +395,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ServiceErrorExcludedAdditional()
+        public virtual async Task ServiceErrorExcludedAdditional()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -355,12 +418,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ServiceErrorExcludedAdditionalAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -371,7 +438,7 @@ namespace ServiceBricks.Xunit
             List<IBusinessRule> additionalrules = new List<IBusinessRule>();
             additionalrules.Add(new ExcludeErrorBusinessRule());
 
-            var response = await businessRuleService.ExecuteRulesAsync(context, additionalrules);
+            var response = await businessRuleService.ExecuteRulesAsync(context, additionalrules, TestContext.Current.CancellationToken);
             Assert.True(response.Success);
 
             // Cleanup
@@ -379,8 +446,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ServiceErrorDontStop()
+        public virtual async Task ServiceErrorDontStop()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -396,12 +468,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ServiceErrorDontStopAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             registry.Register(typeof(ExampleDto), typeof(ErrorBusinessRule));
@@ -410,7 +486,7 @@ namespace ServiceBricks.Xunit
             BusinessRuleContext context = new BusinessRuleContext();
             context.Object = new ExampleDto();
 
-            var response = await businessRuleService.ExecuteRulesAsync(context);
+            var response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
             Assert.True(response.Messages.Count == 2);
 
@@ -419,8 +495,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiConcurrencyByStringRuleSuccess()
+        public virtual async Task ApiConcurrencyByStringRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -451,12 +532,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             ApiConcurrencyByStringRule<ExampleDomain, ExampleDto>.UnRegister(registry, nameof(ExampleDomain.Name));
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ApiConcurrencyByStringRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -471,15 +556,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "Name", UpdateDate = now });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -489,8 +574,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiConcurrencyByStringRuleError()
+        public virtual async Task ApiConcurrencyByStringRuleError()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -520,13 +610,16 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByStringRule<ExampleDomain, ExampleDto>.UnRegister(registry, nameof(ExampleDomain.Name));
-
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ApiConcurrencyByStringRuleErrorAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -541,15 +634,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "DifferentName", UpdateDate = now });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Error);
@@ -559,8 +652,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiConcurrencyByUpdateDateRuleSuccess()
+        public virtual async Task ApiConcurrencyByUpdateDateRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -590,13 +688,16 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByUpdateDateRule<ExampleDomain, ExampleDto>.UnRegister(registry);
-
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ApiConcurrencyByUpdateDateRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -611,15 +712,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "Name", UpdateDate = now });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -629,8 +730,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiConcurrencyByUpdateDateRuleError()
+        public virtual async Task ApiConcurrencyByUpdateDateRuleError()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -662,12 +768,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             ApiConcurrencyByUpdateDateRule<ExampleDomain, ExampleDto>.UnRegister(registry);
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ApiConcurrencyByUpdateDateRuleErrorAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -683,15 +793,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "Name", UpdateDate = later });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateBeforeEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Error);
@@ -838,8 +948,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiCreatedBroadcastRuleSuccess()
+        public virtual async Task ApiCreatedBroadcastRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
@@ -882,14 +997,17 @@ namespace ServiceBricks.Xunit
             ApiCreatedBroadcastRule<ExampleDomain, ExampleDto>.UnRegister(registry);
             ExampleCreatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleCreatedBroadcastRule.WasExecuted = false;
-
-            return Task.CompletedTask;
+           
         }
 
         [Fact]
         public virtual async Task ApiCreatedBroadcastRuleSuccessAsync()
-
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
@@ -905,15 +1023,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "Name", UpdateDate = now });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiCreateAfterEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiCreateAfterEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -935,8 +1053,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiUpdatedBroadcastRuleSuccess()
+        public virtual async Task ApiUpdatedBroadcastRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
@@ -980,13 +1103,16 @@ namespace ServiceBricks.Xunit
             ExampleUpdatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleUpdatedBroadcastRule.WasExecuted = false;
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ApiUpdatedBroadcastRuleSuccessAsync()
-
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
@@ -1002,15 +1128,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "Name", UpdateDate = now });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateAfterEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiUpdateAfterEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1032,8 +1158,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiDeletedBroadcastRuleSuccess()
+        public virtual async Task ApiDeletedBroadcastRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
@@ -1077,13 +1208,16 @@ namespace ServiceBricks.Xunit
             ExampleDeletedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleDeletedBroadcastRule.WasExecuted = false;
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task ApiDeletedBroadcastRuleSuccessAsync()
-
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
@@ -1099,15 +1233,15 @@ namespace ServiceBricks.Xunit
                 new ExampleDto() { StorageKey = "1", Name = "Name", UpdateDate = now });
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiDeleteAfterEvent<ExampleDomain, ExampleDto>(null, null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new ApiDeleteAfterEvent<ExampleDomain, ExampleDto>(null, null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1131,6 +1265,11 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task ServiceBusWorkerSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var servicebus = SystemManager.ServiceProvider.GetRequiredService<IServiceBus>();
             // Register rule
@@ -1173,8 +1312,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task DomainCreateDateRuleSuccess()
+        public virtual async Task DomainCreateDateRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1221,12 +1365,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainCreateDateRule<ExampleDomain>.UnRegister(registry);
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task DomainCreateDateRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1242,15 +1390,15 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainCreateBeforeEvent<ExampleDomain>(domain);
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1263,7 +1411,7 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainUpdateBeforeEvent<ExampleDomain>(domain);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1275,8 +1423,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task DomainCreateUpdateDateRuleSuccess()
+        public virtual async Task DomainCreateUpdateDateRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1328,12 +1481,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainCreateUpdateDateRule<ExampleDomain>.UnRegister(registry);
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task DomainCreateUpdateDateRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1349,15 +1506,15 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainCreateBeforeEvent<ExampleDomain>(domain);
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success, response.GetMessage(","));
@@ -1373,7 +1530,7 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainUpdateBeforeEvent<ExampleDomain>(domain);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1387,8 +1544,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task DomainUpdateDateRuleSuccess()
+        public virtual async Task DomainUpdateDateRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1436,12 +1598,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainUpdateDateRule<ExampleDomain>.UnRegister(registry);
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task DomainUpdateDateRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1457,15 +1623,15 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainCreateBeforeEvent<ExampleDomain>(domain);
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1479,7 +1645,7 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainUpdateBeforeEvent<ExampleDomain>(domain);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1491,8 +1657,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task DomainDateTimeOffsetRuleSuccess()
+        public virtual async Task DomainDateTimeOffsetRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1586,13 +1757,16 @@ namespace ServiceBricks.Xunit
                 nameof(ExampleDomain.SimpleDate),
                 nameof(ExampleDomain.SimpleNullableDate),
                 nameof(ExampleDomain.SimpleNullableDateNotSet));
-
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task DomainDateTimeOffsetRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1619,15 +1793,15 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainCreateBeforeEvent<ExampleDomain>(domain);
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1641,7 +1815,7 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainUpdateBeforeEvent<ExampleDomain>(domain);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1661,8 +1835,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task DomainDateTimeOffsetRuleError()
+        public virtual async Task DomainDateTimeOffsetRuleError()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1705,12 +1884,16 @@ namespace ServiceBricks.Xunit
             DomainDateTimeOffsetRule<ExampleDomain>.UnRegister(registry,
                 "UnknownPropertyName");
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task DomainDateTimeOffsetRuleErrorAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1738,15 +1921,15 @@ namespace ServiceBricks.Xunit
             context.Object = new DomainCreateBeforeEvent<ExampleDomain>(domain);
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainCreateBeforeEvent<ExampleDomain>(null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Cleanup
@@ -1755,8 +1938,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task DomainQueryPropertyRenameRuleSuccess()
+        public virtual async Task DomainQueryPropertyRenameRuleSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1792,12 +1980,16 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainQueryPropertyRenameRule<ExampleDomain>.UnRegister(registry, "TestName", "NewName");
 
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task DomainQueryPropertyRenameRuleSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var registry = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleRegistry>();
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
@@ -1816,15 +2008,15 @@ namespace ServiceBricks.Xunit
             Assert.True(sqr.Filters[0].Properties[0] == "TestName");
 
             // Execute error rules
-            var response = await businessRuleService.ExecuteRulesAsync(null);
+            var response = await businessRuleService.ExecuteRulesAsync(null, TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(null), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
-            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainQueryBeforeEvent<ExampleDomain>(null)));
+            response = await businessRuleService.ExecuteRulesAsync(new BusinessRuleContext(new DomainQueryBeforeEvent<ExampleDomain>(null)), TestContext.Current.CancellationToken);
             Assert.True(response.Error);
 
             // Execute rule
-            response = await businessRuleService.ExecuteRulesAsync(context);
+            response = await businessRuleService.ExecuteRulesAsync(context, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
@@ -1835,8 +2027,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task CallProcessSuccess()
+        public virtual async Task CallProcessSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
             // Create context
@@ -1847,28 +2044,36 @@ namespace ServiceBricks.Xunit
 
             // Assert
             Assert.True(response.Success);
-
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task CallProcessSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
             // Create context
             DomainProcess<ExampleDto> process = new DomainProcess<ExampleDto>();
 
             // Execute rule
-            var response = await businessRuleService.ExecuteProcessAsync(process);
+            var response = await businessRuleService.ExecuteProcessAsync(process, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
         }
 
         [Fact]
-        public virtual Task CallEventSuccess()
+        public virtual async Task CallEventSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
             // Create context
@@ -1879,28 +2084,36 @@ namespace ServiceBricks.Xunit
 
             // Assert
             Assert.True(response.Success);
-
-            return Task.CompletedTask;
         }
 
         [Fact]
         public virtual async Task CallEventSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
             // Create context
             DomainEvent<ExampleDto> testevent = new DomainEvent<ExampleDto>();
 
             // Execute rule
-            var response = await businessRuleService.ExecuteEventAsync(testevent);
+            var response = await businessRuleService.ExecuteEventAsync(testevent, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(response.Success);
         }
 
         [Fact]
-        public virtual Task ModuleSetStartedRuleTest()
+        public virtual async Task ModuleSetStartedRuleTest()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             ModuleSetStartedRule<TestModule> rule = new ModuleSetStartedRule<TestModule>();
 
             // Create context
@@ -1927,7 +2140,6 @@ namespace ServiceBricks.Xunit
             Assert.True(response.Success);
             Assert.True(TestModule.Instance.Started);
 
-            return Task.CompletedTask;
         }
     }
 }

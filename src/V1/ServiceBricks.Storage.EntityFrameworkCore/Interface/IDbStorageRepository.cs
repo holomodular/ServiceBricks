@@ -29,6 +29,6 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// Save changes asynchronously.
         /// </summary>
         /// <returns></returns>
-        Task<IResponse> SaveChangesAsync();
+        Task<IResponse> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
 }

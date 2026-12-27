@@ -1,3 +1,15 @@
+# 1.5.0-a
+- New Support for NET 11
+- New CancellationToken support to Async methods
+- New ServiceProviderExtensions to support StartServiceBricksAsync() and Program.cs changes
+- New event ModuleStartAsync and ModuleSetStartedAsyncRule for supporting async starting (Cosmos)
+- New events for all controller methods Controller***Event
+- New patch API events for ApiPatchBeforeEvent, ApiPatchAfterMapEvent, ApiPatchAfterEvent
+- Changed API method Query to ServiceQuery
+- Upgrade unit tests to unit.v3 (4)
+- Removed support for NET 6 and NET 7
+- Removed API controller routes for named "Async" methods
+
 # 1.4.0
 - Rollup Release
 

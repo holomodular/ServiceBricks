@@ -59,10 +59,10 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="domainEvent"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> ExecuteEventAsync(IDomainEvent domainEvent)
+        public virtual async Task<IResponse> ExecuteEventAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default)
         {
             BusinessRuleContext context = new BusinessRuleContext(domainEvent);
-            return await ExecuteRulesAsync(context);
+            return await ExecuteRulesAsync(context, cancellationToken);
         }
 
         /// <summary>
@@ -81,10 +81,10 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="domainProcess"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> ExecuteProcessAsync(IDomainProcess domainProcess)
+        public virtual async Task<IResponse> ExecuteProcessAsync(IDomainProcess domainProcess, CancellationToken cancellationToken = default)
         {
             BusinessRuleContext context = new BusinessRuleContext(domainProcess);
-            return await ExecuteRulesAsync(context);
+            return await ExecuteRulesAsync(context, cancellationToken);
         }
 
         /// <summary>
@@ -102,9 +102,9 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context)
+        public virtual async Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context, CancellationToken cancellationToken = default)
         {
-            return await ExecuteRulesAsync(context, null);
+            return await ExecuteRulesAsync(context, null, cancellationToken);
         }
 
         /// <summary>
@@ -178,13 +178,6 @@ namespace ServiceBricks
                 //Order rules by priority
                 var orderedRules = rules.OrderBy(x => x.Priority);
 
-                // Check if cancellation requested before processing rules
-                if (context.CancellationToken.HasValue && context.CancellationToken.Value.IsCancellationRequested)
-                {
-                    response.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_BUSINESS_RULE));
-                    return response;
-                }
-
                 //Process each rule
                 foreach (IBusinessRule rule in orderedRules)
                 {
@@ -218,7 +211,7 @@ namespace ServiceBricks
         /// <param name="context"></param>
         /// <param name="additionalRules"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context, System.Collections.Generic.IList<IBusinessRule> additionalRules)
+        public virtual async Task<IResponse> ExecuteRulesAsync(IBusinessRuleContext context, System.Collections.Generic.IList<IBusinessRule> additionalRules, CancellationToken cancellationToken = default)
         {
             Response response = new Response();
 
@@ -284,7 +277,7 @@ namespace ServiceBricks
                 var orderedRules = rules.OrderBy(x => x.Priority);
 
                 // Check if cancellation requested before processing rules
-                if (context.CancellationToken.HasValue && context.CancellationToken.Value.IsCancellationRequested)
+                if (cancellationToken.IsCancellationRequested)
                 {
                     response.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_BUSINESS_RULE));
                     return response;
@@ -302,6 +295,13 @@ namespace ServiceBricks
                     response.CopyFrom(resp);
                     if (!resp.Success && rule.StopOnError)
                         break;
+
+                    // Check for cancellation
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        response.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_BUSINESS_RULE));
+                        return response;
+                    }
                 }
 
                 //Return response

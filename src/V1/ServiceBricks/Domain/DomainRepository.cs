@@ -80,19 +80,19 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDomainObject>> GetAsync(TDomainObject obj)
+        public virtual async Task<IResponseItem<TDomainObject>> GetAsync(TDomainObject obj, CancellationToken cancellationToken = default)
         {
             IResponseItem<TDomainObject> response = new ResponseItem<TDomainObject>();
 
             // Process Before
             DomainGetBeforeEvent<TDomainObject> beforeEvent = new DomainGetBeforeEvent<TDomainObject>(obj);
-            var respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent);
+            var respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Get
-            var storageResponse = await _storageRepository.GetAsync(obj);
+            var storageResponse = await _storageRepository.GetAsync(obj, cancellationToken);
             response.CopyFrom(storageResponse);
             response.Item = storageResponse.Item;
             if (!response.Success)
@@ -100,7 +100,7 @@ namespace ServiceBricks
 
             // Process After
             DomainGetAfterEvent<TDomainObject> afterEvent = new DomainGetAfterEvent<TDomainObject>(response.Item);
-            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
@@ -152,33 +152,33 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> CreateAsync(TDomainObject model)
+        public virtual async Task<IResponse> CreateAsync(TDomainObject model, CancellationToken cancellationToken = default)
         {
             IResponse response = new Response();
 
             // Process generic object Domain rules
             BusinessRuleContext bcontext = new BusinessRuleContext(model);
-            IResponse respRules = await _businessRuleService.ExecuteRulesAsync(bcontext);
+            IResponse respRules = await _businessRuleService.ExecuteRulesAsync(bcontext, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Process Before
             DomainCreateBeforeEvent<TDomainObject> beforeEvent = new DomainCreateBeforeEvent<TDomainObject>(model);
-            respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Create
-            var respI = await _storageRepository.CreateAsync(model);
+            var respI = await _storageRepository.CreateAsync(model, cancellationToken);
             response.CopyFrom(respI);
             if (!response.Success)
                 return response;
 
             // Process After
             DomainCreateAfterEvent<TDomainObject> afterEvent = new DomainCreateAfterEvent<TDomainObject>(model);
-            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
@@ -230,33 +230,33 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> UpdateAsync(TDomainObject model)
+        public virtual async Task<IResponse> UpdateAsync(TDomainObject model, CancellationToken cancellationToken = default)
         {
             IResponse response = new Response();
 
             // Process generic object Domain rules
             BusinessRuleContext bcontext = new BusinessRuleContext(model);
-            IResponse respRules = await _businessRuleService.ExecuteRulesAsync(bcontext);
+            IResponse respRules = await _businessRuleService.ExecuteRulesAsync(bcontext, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Process Before
             DomainUpdateBeforeEvent<TDomainObject> beforeEvent = new DomainUpdateBeforeEvent<TDomainObject>(model);
-            respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Update
-            var respU = await _storageRepository.UpdateAsync(model);
+            var respU = await _storageRepository.UpdateAsync(model, cancellationToken);
             response.CopyFrom(respU);
             if (!response.Success)
                 return response;
 
             // Process After
             DomainUpdateAfterEvent<TDomainObject> afterEvent = new DomainUpdateAfterEvent<TDomainObject>(model);
-            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
@@ -304,19 +304,19 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> DeleteAsync(TDomainObject model)
+        public virtual async Task<IResponse> DeleteAsync(TDomainObject model, CancellationToken cancellationToken = default)
         {
             IResponse response = new Response();
 
             // Process Before
             DomainDeleteBeforeEvent<TDomainObject> beforeEvent = new DomainDeleteBeforeEvent<TDomainObject>(model);
-            var respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent);
+            var respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Delete
-            var respD = await _storageRepository.DeleteAsync(model);
+            var respD = await _storageRepository.DeleteAsync(model, cancellationToken);
             response.CopyFrom(respD);
             if (!response.Success)
                 return response;
@@ -326,7 +326,7 @@ namespace ServiceBricks
             {
                 Response = response
             };
-            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
@@ -339,7 +339,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual IResponseItem<ServiceQueryResponse<TDomainObject>> Query(ServiceQueryRequest request)
+        public virtual IResponseItem<ServiceQueryResponse<TDomainObject>> ServiceQuery(ServiceQueryRequest request)
         {
             var response = new ResponseItem<ServiceQueryResponse<TDomainObject>>();
 
@@ -351,7 +351,7 @@ namespace ServiceBricks
                 return response;
 
             // Get Query
-            var result = _storageRepository.Query(request);
+            var result = _storageRepository.ServiceQuery(request);
             response.CopyFrom(result);
             response.Item = result.Item;
             if (!result.Success)
@@ -371,19 +371,19 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomainObject>>> QueryAsync(ServiceQueryRequest request)
+        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomainObject>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default)
         {
             var response = new ResponseItem<ServiceQueryResponse<TDomainObject>>();
 
             // Process Before
             DomainQueryBeforeEvent<TDomainObject> beforeEvent = new DomainQueryBeforeEvent<TDomainObject>(request);
-            var respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent);
+            var respRules = await _businessRuleService.ExecuteEventAsync(beforeEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;
 
             // Get Query
-            var result = await _storageRepository.QueryAsync(request);
+            var result = await _storageRepository.ServiceQueryAsync(request, cancellationToken);
             response.CopyFrom(result);
             response.Item = result.Item;
             if (!result.Success)
@@ -391,7 +391,7 @@ namespace ServiceBricks
 
             // Process After
             DomainQueryAfterEvent<TDomainObject> afterEvent = new DomainQueryAfterEvent<TDomainObject>(result);
-            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent);
+            respRules = await _businessRuleService.ExecuteEventAsync(afterEvent, cancellationToken);
             response.CopyFrom(respRules);
             if (!response.Success)
                 return response;

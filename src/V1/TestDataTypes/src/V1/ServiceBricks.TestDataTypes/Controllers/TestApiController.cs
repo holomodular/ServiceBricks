@@ -10,8 +10,7 @@ namespace ServiceBricks.TestDataTypes
     [Route("api/v{version:apiVersion}/TestDataTypes/Test")]
     [Produces("application/json")]
     public partial class TestApiController : AdminPolicyApiController<TestDto>, ITestApiController
-    {
-        protected readonly ITestApiService _apiService;
+    {        
 
         /// <summary>
         /// Constructor.
@@ -20,10 +19,10 @@ namespace ServiceBricks.TestDataTypes
         /// <param name="apiOptions"></param>
         public TestApiController(
             ITestApiService apiService,
-            IOptions<ApiOptions> apiOptions)
-            : base(apiService, apiOptions)
+            IOptions<ApiOptions> apiOptions,
+            IBusinessRuleService businessRuleService)
+            : base(apiService, apiOptions, businessRuleService)
         {
-            _apiService = apiService;
         }
     }
 }

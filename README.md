@@ -11,15 +11,9 @@
 [ServiceBricks](https://ServiceBricks.com) is a powerful open-source microservices platform designed to streamline the development, deployment, and maintenance of distributed systems with artificial intelligence. 
 Leveraging Domain-Driven Design (DDD), Event-Driven Architecture (EDA), and a host of advanced features, ServiceBricks empowers teams to create scalable, customizable services tailored to specific business domains.
 
-## MCP Server
-ServiceBricks is available as a hosted MCP server (Model Context Protocol).
-
-**Server ID (Official MCP Registry):** io.github.holomodular/servicebricks  
-**Endpoint (Streamable HTTP):** https://servicebricks.com/api/mcp
-
 ## Why ServiceBricks?
 
-* **FREE:** MIT-licensed, ServiceBricks offers advanced technology as a secure foundation for anyone to build on.
+* **Open Source:** MIT-licensed, ServiceBricks offers advanced technology as a secure foundation for anyone to build on.
 * **Artificial Intelligence:** Generate production-grade microservices from a single natural-language sentence.
 * **Evolution:** Evolve data models and functionality using our online tools.
 * **Advanced Architecture:** Built-in patterns, standards, and governance for microservices at scale.
@@ -73,5 +67,5 @@ Interested in enterprise support, consulting or training? We offer a one-week tr
 
 ## About
 
-ServiceBricks is owned and maintained by HoloModular LLC and created by Danny Logsdon (Founder). Visit our websites at https://HoloModular.com, https://ServiceBricks.com or https://www.linkedin.com/in/danlogsdon to learn more.
+ServiceBricks is owned and maintained by HoloModular LLC and created by Danny Logsdon (Founder). Visit our websites at https://HoloModular.com, https://ServiceBricks.com, https://ServiceQuery.com or https://www.linkedin.com/in/danlogsdon to learn more.
 

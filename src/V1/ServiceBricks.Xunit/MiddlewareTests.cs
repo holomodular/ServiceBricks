@@ -28,6 +28,11 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PropogateExceptionTest()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
@@ -59,6 +64,11 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task PropogateExceptionTestReturnResponse()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
@@ -90,6 +100,11 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task TrapExceptionTest()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
@@ -121,6 +136,11 @@ namespace ServiceBricks.Xunit
         [Fact]
         public virtual async Task TrapExceptionTestReturnResponse()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var testHttpContextAccessor = new TestHttpContextAccessor();
             testHttpContextAccessor.HttpContext.Request.Path = "/api/test";
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();

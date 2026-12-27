@@ -54,12 +54,12 @@
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+        public virtual async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken = default)
         {
             if (request == null)
                 return null;
             using (HttpClient client = CreateClient())
-                return await client.SendAsync(request);
+                return await client.SendAsync(request, cancellationToken);
         }
 
         /// <summary>

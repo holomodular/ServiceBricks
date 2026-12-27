@@ -68,7 +68,7 @@ namespace ServiceBricks.TestDataTypes.Cosmos
             services.AddDbContext<TestDataTypesCosmosContext>(c => { c = builder; }, ServiceLifetime.Scoped);
 
             // AI: Add the storage services for the module for each domain object
-            
+
             services.AddScoped<IStorageRepository<Test>, TestDataTypesStorageRepository<Test>>();
 
 

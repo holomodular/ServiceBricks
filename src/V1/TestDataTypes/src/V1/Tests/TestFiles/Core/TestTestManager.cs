@@ -4,7 +4,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ServiceBricks.TestDataTypes;
 using ServiceQuery;
+using Xunit.Sdk;
+using Xunit.v3;
 
+[assembly: Parallelization(Mode = ParallelMode.None)]
 namespace ServiceBricks.Xunit
 {
     public class TestTestManagerMongoDb : TestTestManager
@@ -1116,13 +1119,13 @@ long proputcTicks = 0;
         public override IApiController<TestDto> GetController(IServiceProvider serviceProvider)
         {
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = false, ExposeSystemErrors = true });
-            return new TestApiController(serviceProvider.GetRequiredService<ITestApiService>(), options);
+            return new TestApiController(serviceProvider.GetRequiredService<ITestApiService>(), options, serviceProvider.GetRequiredService<IBusinessRuleService>());
         }
 
         public override IApiController<TestDto> GetControllerReturnResponse(IServiceProvider serviceProvider)
         {
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = true, ExposeSystemErrors = true });
-            return new TestApiController(serviceProvider.GetRequiredService<ITestApiService>(), options);
+            return new TestApiController(serviceProvider.GetRequiredService<ITestApiService>(), options, serviceProvider.GetRequiredService<IBusinessRuleService>());
         }
 
         public override IApiClient<TestDto> GetClient(IServiceProvider serviceProvider)

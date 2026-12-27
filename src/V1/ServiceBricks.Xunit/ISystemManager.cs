@@ -7,5 +7,7 @@
         //void StopSystem();
 
         IServiceProvider ServiceProvider { get; }
+
+        Task StartServiceBricksAsync(CancellationToken cancellationToken = default);
     }
 }

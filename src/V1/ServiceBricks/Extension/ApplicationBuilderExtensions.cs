@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Runtime.CompilerServices;
 
 namespace ServiceBricks
 {
@@ -35,8 +36,9 @@ namespace ServiceBricks
 
                 // Order the modules by start priority
                 moduleKeys = moduleKeys.OrderBy(x => x.StartPriority).ToList();
+                var businessRuleService = serviceScope.ServiceProvider.GetRequiredService<IBusinessRuleService>();
 
-                // AI: Fire ModuleStarted event for each module
+                // AI: Fire ModuleStartEvent for each module
                 foreach (var module in moduleKeys)
                 {
                     // Find all registered business rules for this type
@@ -51,9 +53,10 @@ namespace ServiceBricks
                             moduleStartEvent.DomainObject = module;
                             moduleStartEvent.ApplicationBuilder = applicationBuilder;
 
-                            // Create business rule service and execute event
-                            var businessRuleService = serviceScope.ServiceProvider.GetRequiredService<IBusinessRuleService>();
-                            businessRuleService.ExecuteEvent(moduleStartEvent);
+                            // Execute event                            
+                            var respStart = businessRuleService.ExecuteEvent(moduleStartEvent);
+                            if (respStart.Error)
+                                logger.LogError(respStart.GetMessage(Environment.NewLine));
                         }
                         catch (Exception ex)
                         {

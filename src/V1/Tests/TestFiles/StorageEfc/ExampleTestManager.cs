@@ -21,13 +21,13 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
         public override IApiController<ExampleDto> GetController(IServiceProvider serviceProvider)
         {
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = false });
-            return new ExampleApiController(serviceProvider.GetRequiredService<IExampleApiService>(), options);
+            return new ExampleApiController(serviceProvider.GetRequiredService<IExampleApiService>(), options, serviceProvider.GetRequiredService<IBusinessRuleService>());
         }
 
         public override IApiController<ExampleDto> GetControllerReturnResponse(IServiceProvider serviceProvider)
         {
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = true });
-            return new ExampleApiController(serviceProvider.GetRequiredService<IExampleApiService>(), options);
+            return new ExampleApiController(serviceProvider.GetRequiredService<IExampleApiService>(), options, serviceProvider.GetRequiredService<IBusinessRuleService>());
         }
 
         public override IApiClient<ExampleDto> GetClient(IServiceProvider serviceProvider)
@@ -115,13 +115,13 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
         public override IApiController<ExampleWorkProcessDto> GetController(IServiceProvider serviceProvider)
         {
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = false });
-            return new ExampleProcessQueueApiController(serviceProvider.GetRequiredService<IExampleProcessQueueApiService>(), options);
+            return new ExampleProcessQueueApiController(serviceProvider.GetRequiredService<IExampleProcessQueueApiService>(), options, serviceProvider.GetRequiredService<IBusinessRuleService>());
         }
 
         public override IApiController<ExampleWorkProcessDto> GetControllerReturnResponse(IServiceProvider serviceProvider)
         {
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = true });
-            return new ExampleProcessQueueApiController(serviceProvider.GetRequiredService<IExampleProcessQueueApiService>(), options);
+            return new ExampleProcessQueueApiController(serviceProvider.GetRequiredService<IExampleProcessQueueApiService>(), options, serviceProvider.GetRequiredService<IBusinessRuleService>());
         }
 
         public override IApiClient<ExampleWorkProcessDto> GetClient(IServiceProvider serviceProvider)

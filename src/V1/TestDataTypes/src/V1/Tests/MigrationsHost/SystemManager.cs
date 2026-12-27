@@ -28,6 +28,9 @@ namespace ServiceBricks.Xunit
         private static ServiceBricksSystemManager _instance = null;
         private static object _instanceLock = new object();
 
+
+
+
         public static ISystemManager GetSystemManager(Type startupType)
         {
             lock (_instanceLock)
@@ -76,6 +79,7 @@ namespace ServiceBricks.Xunit
             //TestServer.Dispose();
         }
 
+
         public virtual void StartSystem(Type startupType)
         {
             ServiceBrickStartup.ConfigureCompleteEvent += Startup_ConfigureCompleteEvent;
@@ -95,6 +99,11 @@ namespace ServiceBricks.Xunit
             CancellationTokenSource = new CancellationTokenSource();
 
             _signal.Wait(CancellationTokenSource.Token);
+        }
+        public virtual async Task StartSystemAsync(Type startupType, CancellationToken cancellationToken = default)
+        {           
+            // Start ServiceBricks Async
+            await this.ServiceProvider.StartServiceBricksAsync(cancellationToken);
         }
 
         public virtual void Startup_ConfigureCompleteEvent(IApplicationBuilder app)

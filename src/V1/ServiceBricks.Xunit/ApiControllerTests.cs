@@ -69,7 +69,7 @@ namespace ServiceBricks.Xunit
 
             public bool CreateAsyncCalled = false;
 
-            public Task<IResponse> CreateAsync(ExampleDomain model)
+            public Task<IResponse> CreateAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 CreateAsyncCalled = true;
                 return Task.FromResult<IResponse>(new Response());
@@ -85,7 +85,7 @@ namespace ServiceBricks.Xunit
 
             public bool DeleteAsyncCalled = false;
 
-            public Task<IResponse> DeleteAsync(ExampleDomain model)
+            public Task<IResponse> DeleteAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 DeleteAsyncCalled = true;
                 return Task.FromResult<IResponse>(new Response());
@@ -101,7 +101,7 @@ namespace ServiceBricks.Xunit
 
             public bool GetAsyncCalled = false;
 
-            public Task<IResponseItem<ExampleDomain>> GetAsync(ExampleDomain model)
+            public Task<IResponseItem<ExampleDomain>> GetAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 GetAsyncCalled = true;
                 return Task.FromResult<IResponseItem<ExampleDomain>>(new ResponseItem<ExampleDomain>(new ExampleDomain() { Key = 1 }));
@@ -114,7 +114,7 @@ namespace ServiceBricks.Xunit
 
             public bool QueryCalled = false;
 
-            public IResponseItem<ServiceQueryResponse<ExampleDomain>> Query(ServiceQueryRequest request)
+            public IResponseItem<ServiceQueryResponse<ExampleDomain>> ServiceQuery(ServiceQueryRequest request)
             {
                 QueryCalled = true;
                 return new ResponseItem<ServiceQueryResponse<ExampleDomain>>(new ServiceQueryResponse<ExampleDomain>());
@@ -122,7 +122,7 @@ namespace ServiceBricks.Xunit
 
             public bool QueryAsyncCalled = false;
 
-            public Task<IResponseItem<ServiceQueryResponse<ExampleDomain>>> QueryAsync(ServiceQueryRequest request)
+            public Task<IResponseItem<ServiceQueryResponse<ExampleDomain>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default)
             {
                 QueryAsyncCalled = true;
                 return Task.FromResult<IResponseItem<ServiceQueryResponse<ExampleDomain>>>(new ResponseItem<ServiceQueryResponse<ExampleDomain>>(new ServiceQueryResponse<ExampleDomain>()));
@@ -138,7 +138,7 @@ namespace ServiceBricks.Xunit
 
             public bool UpdateAsyncCalled = false;
 
-            public Task<IResponse> UpdateAsync(ExampleDomain model)
+            public Task<IResponse> UpdateAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 UpdateAsyncCalled = true;
                 return Task.FromResult<IResponse>(new Response());
@@ -148,8 +148,9 @@ namespace ServiceBricks.Xunit
         public class ExampleController : ApiController<ExampleDto>
         {
             public ExampleController(
-                IApiService<ExampleDto> domainObjectService,
-                IOptions<ApiOptions> apiOptions) : base(domainObjectService, apiOptions)
+                IApiService<ExampleDto> domainObjectService,                
+                IOptions<ApiOptions> apiOptions,
+                IBusinessRuleService businessRuleService) : base(domainObjectService, apiOptions, businessRuleService)
             {
             }
         }
@@ -157,8 +158,9 @@ namespace ServiceBricks.Xunit
         public class ExampleAdminController : AdminPolicyApiController<ExampleDto>
         {
             public ExampleAdminController(
-                IApiService<ExampleDto> domainObjectService,
-                IOptions<ApiOptions> apiOptions) : base(domainObjectService, apiOptions)
+                IApiService<ExampleDto> domainObjectService,                
+                IOptions<ApiOptions> apiOptions,
+                IBusinessRuleService businessRuleService) : base(domainObjectService, apiOptions, businessRuleService)
             {
             }
         }
@@ -166,8 +168,9 @@ namespace ServiceBricks.Xunit
         public class ExampleUserController : UserPolicyApiController<ExampleDto>
         {
             public ExampleUserController(
-                IApiService<ExampleDto> domainObjectService,
-                IOptions<ApiOptions> apiOptions) : base(domainObjectService, apiOptions)
+                IApiService<ExampleDto> domainObjectService,                
+                IOptions<ApiOptions> apiOptions,
+                IBusinessRuleService businessRuleService) : base(domainObjectService, apiOptions, businessRuleService)
             {
             }
         }
@@ -211,62 +214,16 @@ namespace ServiceBricks.Xunit
             }
         }
 
-        [Fact]
-        public virtual Task ApiControllerCallStorageSuccess()
-        {
-            var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
-            ExampleMappingProfile.Register(MapperRegistry.Instance);
-            var storageRepository = new ExampleStorageRepository();
-            var domainRepo = new DomainRepository<ExampleDomain>(
-                SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>(),
-                businessRuleService,
-                storageRepository);
-            var apiservice = new ExampleApiService(
-                SystemManager.ServiceProvider.GetRequiredService<IMapper>(),
-                businessRuleService,
-                domainRepo);
-            var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
-            var controller = new ExampleController(
-                apiservice,
-                options);
-            var dto = new ExampleDto() { StorageKey = "1" };
-
-            // Get
-            Assert.True(!storageRepository.GetCalled);
-            controller.Get(dto.StorageKey);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Create
-            Assert.True(!storageRepository.CreateCalled);
-            controller.Create(dto);
-            Assert.True(storageRepository.CreateCalled);
-
-            // Update
-            Assert.True(!storageRepository.UpdateCalled);
-            controller.Update(dto);
-            Assert.True(storageRepository.UpdateCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Delete
-            Assert.True(!storageRepository.DeleteCalled);
-            controller.Delete(dto.StorageKey);
-            Assert.True(storageRepository.DeleteCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Query
-            Assert.True(!storageRepository.QueryCalled);
-            controller.Query(new ServiceQueryRequest());
-            Assert.True(storageRepository.QueryCalled);
-
-            return Task.CompletedTask;
-        }
+     
 
         [Fact]
         public virtual async Task ApiControllerCallStorageSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);
             var storageRepository = new ExampleStorageRepository();
@@ -281,96 +238,50 @@ namespace ServiceBricks.Xunit
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
             var controller = new ExampleController(
                 apiservice,
-                options);
+                options,
+                businessRuleService);
             var dto = new ExampleDto() { StorageKey = "1" };
 
             // Get
             Assert.True(!storageRepository.GetAsyncCalled);
-            await controller.GetAsync(dto.StorageKey);
+            await controller.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Create
             Assert.True(!storageRepository.CreateAsyncCalled);
-            await controller.CreateAsync(dto);
+            await controller.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.CreateAsyncCalled);
 
             // Update
             Assert.True(!storageRepository.UpdateAsyncCalled);
-            await controller.UpdateAsync(dto);
+            await controller.UpdateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.UpdateAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Delete
             Assert.True(!storageRepository.DeleteAsyncCalled);
-            await controller.DeleteAsync(dto.StorageKey);
+            await controller.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.DeleteAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Query
             Assert.True(!storageRepository.QueryAsyncCalled);
-            await controller.QueryAsync(new ServiceQueryRequest());
+            await controller.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(storageRepository.QueryAsyncCalled);
         }
 
-        [Fact]
-        public virtual Task UserApiControllerCallStorageSuccess()
-        {
-            var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
-            ExampleMappingProfile.Register(MapperRegistry.Instance);
-            var storageRepository = new ExampleStorageRepository();
-            var domainRepo = new DomainRepository<ExampleDomain>(
-                SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>(),
-                businessRuleService,
-                storageRepository);
-            var apiservice = new ExampleApiService(
-                SystemManager.ServiceProvider.GetRequiredService<IMapper>(),
-                businessRuleService,
-                domainRepo);
-            var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
-            var controller = new ExampleUserController(
-                apiservice,
-                options);
-            var dto = new ExampleDto() { StorageKey = "1" };
-
-            // Get
-            Assert.True(!storageRepository.GetCalled);
-            controller.Get(dto.StorageKey);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Create
-            Assert.True(!storageRepository.CreateCalled);
-            controller.Create(dto);
-            Assert.True(storageRepository.CreateCalled);
-
-            // Update
-            Assert.True(!storageRepository.UpdateCalled);
-            controller.Update(dto);
-            Assert.True(storageRepository.UpdateCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Delete
-            Assert.True(!storageRepository.DeleteCalled);
-            controller.Delete(dto.StorageKey);
-            Assert.True(storageRepository.DeleteCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Query
-            Assert.True(!storageRepository.QueryCalled);
-            controller.Query(new ServiceQueryRequest());
-            Assert.True(storageRepository.QueryCalled);
-
-            return Task.CompletedTask;
-        }
-
+   
         [Fact]
         public virtual async Task UserApiControllerCallStorageSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);
             var storageRepository = new ExampleStorageRepository();
@@ -384,97 +295,51 @@ namespace ServiceBricks.Xunit
                 domainRepo);
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
             var controller = new ExampleUserController(
-                apiservice,
-                options);
+                apiservice,                
+                options,
+                businessRuleService);
             var dto = new ExampleDto() { StorageKey = "1" };
 
             // Get
             Assert.True(!storageRepository.GetAsyncCalled);
-            await controller.GetAsync(dto.StorageKey);
+            await controller.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Create
             Assert.True(!storageRepository.CreateAsyncCalled);
-            await controller.CreateAsync(dto);
+            await controller.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.CreateAsyncCalled);
 
             // Update
             Assert.True(!storageRepository.UpdateAsyncCalled);
-            await controller.UpdateAsync(dto);
+            await controller.UpdateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.UpdateAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Delete
             Assert.True(!storageRepository.DeleteAsyncCalled);
-            await controller.DeleteAsync(dto.StorageKey);
+            await controller.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.DeleteAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Query
             Assert.True(!storageRepository.QueryAsyncCalled);
-            await controller.QueryAsync(new ServiceQueryRequest());
+            await controller.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(storageRepository.QueryAsyncCalled);
         }
 
-        [Fact]
-        public virtual Task AdminApiControllerCallStorageSuccess()
-        {
-            var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
-            ExampleMappingProfile.Register(MapperRegistry.Instance);
-            var storageRepository = new ExampleStorageRepository();
-            var domainRepo = new DomainRepository<ExampleDomain>(
-                SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>(),
-                businessRuleService,
-                storageRepository);
-            var apiservice = new ExampleApiService(
-                SystemManager.ServiceProvider.GetRequiredService<IMapper>(),
-                businessRuleService,
-                domainRepo);
-            var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
-            var controller = new ExampleAdminController(
-                apiservice,
-                options);
-            var dto = new ExampleDto() { StorageKey = "1" };
-
-            // Get
-            Assert.True(!storageRepository.GetCalled);
-            controller.Get(dto.StorageKey);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Create
-            Assert.True(!storageRepository.CreateCalled);
-            controller.Create(dto);
-            Assert.True(storageRepository.CreateCalled);
-
-            // Update
-            Assert.True(!storageRepository.UpdateCalled);
-            controller.Update(dto);
-            Assert.True(storageRepository.UpdateCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Delete
-            Assert.True(!storageRepository.DeleteCalled);
-            controller.Delete(dto.StorageKey);
-            Assert.True(storageRepository.DeleteCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Query
-            Assert.True(!storageRepository.QueryCalled);
-            controller.Query(new ServiceQueryRequest());
-            Assert.True(storageRepository.QueryCalled);
-
-            return Task.CompletedTask;
-        }
-
+     
         [Fact]
         public virtual async Task AdminApiControllerCallStorageSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);
             var storageRepository = new ExampleStorageRepository();
@@ -488,92 +353,42 @@ namespace ServiceBricks.Xunit
                 domainRepo);
             var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
             var controller = new ExampleAdminController(
-                apiservice,
-                options);
+                apiservice,                
+                options,
+                businessRuleService);
             var dto = new ExampleDto() { StorageKey = "1" };
 
             // Get
             Assert.True(!storageRepository.GetAsyncCalled);
-            await controller.GetAsync(dto.StorageKey);
+            await controller.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Create
             Assert.True(!storageRepository.CreateAsyncCalled);
-            await controller.CreateAsync(dto);
+            await controller.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.CreateAsyncCalled);
 
             // Update
             Assert.True(!storageRepository.UpdateAsyncCalled);
-            await controller.UpdateAsync(dto);
+            await controller.UpdateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.UpdateAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Delete
             Assert.True(!storageRepository.DeleteAsyncCalled);
-            await controller.DeleteAsync(dto.StorageKey);
+            await controller.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.DeleteAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Query
             Assert.True(!storageRepository.QueryAsyncCalled);
-            await controller.QueryAsync(new ServiceQueryRequest());
+            await controller.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(storageRepository.QueryAsyncCalled);
         }
 
-        [Fact]
-        public virtual Task BaseApiControllerSuccess()
-        {
-            var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
-            ExampleMappingProfile.Register(MapperRegistry.Instance);
-            var storageRepository = new ExampleStorageRepository();
-            var domainRepo = new DomainRepository<ExampleDomain>(
-                SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>(),
-                businessRuleService,
-                storageRepository);
-            var apiservice = new ExampleApiService(
-                SystemManager.ServiceProvider.GetRequiredService<IMapper>(),
-                businessRuleService,
-                domainRepo);
-            var options = new OptionsWrapper<ApiOptions>(new ApiOptions() { });
-            var controller = new ExampleController(
-                apiservice,
-                options);
-            var dto = new ExampleDto() { StorageKey = "1" };
-
-            // Get
-            Assert.True(!storageRepository.GetCalled);
-            controller.Get(dto.StorageKey);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Create
-            Assert.True(!storageRepository.CreateCalled);
-            controller.Create(dto);
-            Assert.True(storageRepository.CreateCalled);
-
-            // Update
-            Assert.True(!storageRepository.UpdateCalled);
-            controller.Update(dto);
-            Assert.True(storageRepository.UpdateCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Delete
-            Assert.True(!storageRepository.DeleteCalled);
-            controller.Delete(dto.StorageKey);
-            Assert.True(storageRepository.DeleteCalled);
-            Assert.True(storageRepository.GetCalled);
-            storageRepository.GetCalled = false;
-
-            // Query
-            Assert.True(!storageRepository.QueryCalled);
-            controller.Query(new ServiceQueryRequest());
-            Assert.True(storageRepository.QueryCalled);
-
-            return Task.CompletedTask;
-        }
+      
     }
 }

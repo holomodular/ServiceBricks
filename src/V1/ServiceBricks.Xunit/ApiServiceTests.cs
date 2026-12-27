@@ -68,7 +68,7 @@ namespace ServiceBricks.Xunit
 
             public bool CreateAsyncCalled = false;
 
-            public Task<IResponse> CreateAsync(ExampleDomain model)
+            public Task<IResponse> CreateAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 CreateAsyncCalled = true;
                 return Task.FromResult<IResponse>(new Response());
@@ -84,7 +84,7 @@ namespace ServiceBricks.Xunit
 
             public bool DeleteAsyncCalled = false;
 
-            public Task<IResponse> DeleteAsync(ExampleDomain model)
+            public Task<IResponse> DeleteAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 DeleteAsyncCalled = true;
                 return Task.FromResult<IResponse>(new Response());
@@ -100,7 +100,7 @@ namespace ServiceBricks.Xunit
 
             public bool GetAsyncCalled = false;
 
-            public Task<IResponseItem<ExampleDomain>> GetAsync(ExampleDomain model)
+            public Task<IResponseItem<ExampleDomain>> GetAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 GetAsyncCalled = true;
                 return Task.FromResult<IResponseItem<ExampleDomain>>(new ResponseItem<ExampleDomain>(new ExampleDomain() { Key = 1 }));
@@ -113,7 +113,7 @@ namespace ServiceBricks.Xunit
 
             public bool QueryCalled = false;
 
-            public IResponseItem<ServiceQueryResponse<ExampleDomain>> Query(ServiceQueryRequest request)
+            public IResponseItem<ServiceQueryResponse<ExampleDomain>> ServiceQuery(ServiceQueryRequest request)
             {
                 QueryCalled = true;
                 return new ResponseItem<ServiceQueryResponse<ExampleDomain>>(new ServiceQueryResponse<ExampleDomain>());
@@ -121,7 +121,7 @@ namespace ServiceBricks.Xunit
 
             public bool QueryAsyncCalled = false;
 
-            public Task<IResponseItem<ServiceQueryResponse<ExampleDomain>>> QueryAsync(ServiceQueryRequest request)
+            public Task<IResponseItem<ServiceQueryResponse<ExampleDomain>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default)
             {
                 QueryAsyncCalled = true;
                 return Task.FromResult<IResponseItem<ServiceQueryResponse<ExampleDomain>>>(new ResponseItem<ServiceQueryResponse<ExampleDomain>>(new ServiceQueryResponse<ExampleDomain>()));
@@ -137,7 +137,7 @@ namespace ServiceBricks.Xunit
 
             public bool UpdateAsyncCalled = false;
 
-            public Task<IResponse> UpdateAsync(ExampleDomain model)
+            public Task<IResponse> UpdateAsync(ExampleDomain model, CancellationToken cancellationToken = default)
             {
                 UpdateAsyncCalled = true;
                 return Task.FromResult<IResponse>(new Response());
@@ -184,8 +184,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiServiceCallStorageSuccess()
+        public virtual async Task ApiServiceCallStorageSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);
             var storageRepository = new ExampleStorageRepository();
@@ -216,6 +221,14 @@ namespace ServiceBricks.Xunit
             Assert.True(storageRepository.UpdateCalled);
             Assert.True(storageRepository.GetCalled);
             storageRepository.GetCalled = false;
+            storageRepository.UpdateCalled = false;
+
+            // Patch            
+            Assert.True(!storageRepository.UpdateCalled);
+            apiservice.Patch(dto.StorageKey, JsonPatchHelper.CreatePatch<ExampleDto>(dto, dto));
+            Assert.True(storageRepository.UpdateCalled);
+            Assert.True(storageRepository.GetCalled);
+            storageRepository.GetCalled = false;
 
             // Delete
             Assert.True(!storageRepository.DeleteCalled);
@@ -226,15 +239,19 @@ namespace ServiceBricks.Xunit
 
             // Query
             Assert.True(!storageRepository.QueryCalled);
-            apiservice.Query(new ServiceQueryRequest());
+            apiservice.ServiceQuery(new ServiceQueryRequest());
             Assert.True(storageRepository.QueryCalled);
-
-            return Task.CompletedTask;
+            
         }
 
         [Fact]
         public virtual async Task ApiServiceCallStorageSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var businessRuleService = SystemManager.ServiceProvider.GetRequiredService<IBusinessRuleService>();
             ExampleMappingProfile.Register(MapperRegistry.Instance);
             var storageRepository = new ExampleStorageRepository();
@@ -250,32 +267,41 @@ namespace ServiceBricks.Xunit
 
             // Get
             Assert.True(!storageRepository.GetAsyncCalled);
-            await apiservice.GetAsync(dto.StorageKey);
+            await apiservice.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
+
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Create
             Assert.True(!storageRepository.CreateAsyncCalled);
-            await apiservice.CreateAsync(dto);
+            await apiservice.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.CreateAsyncCalled);
 
             // Update
             Assert.True(!storageRepository.UpdateAsyncCalled);
-            await apiservice.UpdateAsync(dto);
+            await apiservice.UpdateAsync(dto, TestContext.Current.CancellationToken);
+            Assert.True(storageRepository.UpdateAsyncCalled);
+            Assert.True(storageRepository.GetAsyncCalled);
+            storageRepository.GetAsyncCalled = false;
+            storageRepository.UpdateAsyncCalled = false;
+
+            // Patch
+            Assert.True(!storageRepository.UpdateAsyncCalled);
+            await apiservice.PatchAsync(dto.StorageKey, JsonPatchHelper.CreatePatch<ExampleDto>(dto, dto), TestContext.Current.CancellationToken);
             Assert.True(storageRepository.UpdateAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Delete
             Assert.True(!storageRepository.DeleteAsyncCalled);
-            await apiservice.DeleteAsync(dto.StorageKey);
+            await apiservice.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(storageRepository.DeleteAsyncCalled);
             Assert.True(storageRepository.GetAsyncCalled);
             storageRepository.GetAsyncCalled = false;
 
             // Query
             Assert.True(!storageRepository.QueryAsyncCalled);
-            await apiservice.QueryAsync(new ServiceQueryRequest());
+            await apiservice.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(storageRepository.QueryAsyncCalled);
         }
     }

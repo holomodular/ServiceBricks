@@ -46,7 +46,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
 
             // Create
-            var respCreate = await processApiService.CreateAsync(new ExampleWorkProcessDto());
+            var respCreate = await processApiService.CreateAsync(new ExampleWorkProcessDto(), TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(ExampleWorkService.ProcessCalled == 0);
@@ -59,7 +59,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             // Cleanup
             ExampleWorkService.ProcessCalled = 0;
-            await processApiService.DeleteAsync(respCreate.Item.StorageKey);
+            await processApiService.DeleteAsync(respCreate.Item.StorageKey, TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -69,8 +69,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
 
             // Create
-            var respCreateOne = await processApiService.CreateAsync(new ExampleWorkProcessDto());
-            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto());
+            var respCreateOne = await processApiService.CreateAsync(new ExampleWorkProcessDto(), TestContext.Current.CancellationToken);
+            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto(), TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(ExampleWorkService.ProcessCalled == 0);
@@ -83,8 +83,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             // Cleanup
             ExampleWorkService.ProcessCalled = 0;
-            await processApiService.DeleteAsync(respCreateOne.Item.StorageKey);
-            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey);
+            await processApiService.DeleteAsync(respCreateOne.Item.StorageKey, TestContext.Current.CancellationToken);
+            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey, TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -98,8 +98,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
             {
                 IsProcessing = true,
                 ProcessDate = DateTimeOffset.UtcNow.Subtract(ExampleWorkService.ORPHANED_RECORD_TIMEOUT)
-            });
-            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto());
+            }, TestContext.Current.CancellationToken);
+            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto(), TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(ExampleWorkService.ProcessCalled == 0);
@@ -112,8 +112,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             // Cleanup
             ExampleWorkService.ProcessCalled = 0;
-            await processApiService.DeleteAsync(respCreateOrphan.Item.StorageKey);
-            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey);
+            await processApiService.DeleteAsync(respCreateOrphan.Item.StorageKey, TestContext.Current.CancellationToken);
+            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey, TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -127,8 +127,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
             {
                 IsProcessing = true,
                 ProcessDate = DateTimeOffset.UtcNow.Subtract(ExampleWorkService.ORPHANED_RECORD_TIMEOUT)
-            });
-            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto());
+            }, TestContext.Current.CancellationToken);
+            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto(), TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(ExampleWorkService.ProcessCalled == 0);
@@ -142,8 +142,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             // Cleanup
             ExampleWorkService.ProcessCalled = 0;
-            await processApiService.DeleteAsync(respCreateOrphan.Item.StorageKey);
-            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey);
+            await processApiService.DeleteAsync(respCreateOrphan.Item.StorageKey, TestContext.Current.CancellationToken);
+            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey, TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -157,8 +157,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
             {
                 IsProcessing = true,
                 ProcessDate = DateTimeOffset.UtcNow.Subtract(TimeSpan.FromSeconds(1))
-            });
-            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto());
+            }, TestContext.Current.CancellationToken);
+            var respCreateTwo = await processApiService.CreateAsync(new ExampleWorkProcessDto(), TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(ExampleWorkService.ProcessCalled == 0);
@@ -171,8 +171,8 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             // Cleanup
             ExampleWorkService.ProcessCalled = 0;
-            await processApiService.DeleteAsync(respCreateOrphan.Item.StorageKey);
-            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey);
+            await processApiService.DeleteAsync(respCreateOrphan.Item.StorageKey, TestContext.Current.CancellationToken);
+            await processApiService.DeleteAsync(respCreateTwo.Item.StorageKey, TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -187,7 +187,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
                 IsProcessing = true,
                 ProcessDate = DateTimeOffset.UtcNow.Subtract(TimeSpan.FromSeconds(1)),
                 FutureProcessDate = DateTimeOffset.UtcNow.AddMinutes(1),
-            });
+            }, TestContext.Current.CancellationToken);
 
             // Assert
             Assert.True(ExampleWorkService.ProcessCalled == 0);
@@ -200,7 +200,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             // Cleanup
             ExampleWorkService.ProcessCalled = 0;
-            await processApiService.DeleteAsync(respFuture.Item.StorageKey);
+            await processApiService.DeleteAsync(respFuture.Item.StorageKey, TestContext.Current.CancellationToken);
         }
     }
 }

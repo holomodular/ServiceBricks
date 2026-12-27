@@ -901,7 +901,7 @@ namespace ServiceBricks.Xunit
             var exampleTimer = new ExampleTimer(SystemManager.ServiceProvider, SystemManager.ServiceProvider.GetService<ILoggerFactory>());
             await exampleTimer.StartAsync(CancellationToken.None);
 
-            await Task.Delay(1000);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
 
             await exampleTimer.StopAsync(CancellationToken.None);
 

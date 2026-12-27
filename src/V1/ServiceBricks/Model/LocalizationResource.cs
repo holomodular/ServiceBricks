@@ -9,7 +9,7 @@
 
         public const string ERROR_API_MAX_PATCH = "System error with maximum number of patches";
 
-        public const string ERROR_API_SYNC_DISABLED = "System error sync methods disabled";
+        //public const string ERROR_API_SYNC_DISABLED = "System error sync methods disabled";
 
         public const string ERROR_BUSINESS_RULE = "System error with business rules";
 

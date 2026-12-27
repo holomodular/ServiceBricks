@@ -20,41 +20,13 @@ namespace ServiceBricks
         /// <param name="domainObjectService"></param>
         /// <param name="apiOptions"></param>
         public AdminPolicyApiController(
-            IApiService<TDto> domainObjectService,
-            IOptions<ApiOptions> apiOptions)
-            : base(domainObjectService, apiOptions)
+            IApiService<TDto> domainObjectService,            
+            IOptions<ApiOptions> apiOptions,
+            IBusinessRuleService businessRuleService)
+            : base(domainObjectService, apiOptions, businessRuleService)
         {
         }
 
-        /// <summary>
-        /// Get
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("Get/{storageKey}")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Get([FromRoute] string storageKey)
-        {
-            return base.Get(storageKey);
-        }
-
-        /// <summary>
-        /// Get
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("Get")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult GetFromQuery([FromQuery] string storageKey)
-        {
-            return base.Get(storageKey);
-        }
 
         /// <summary>
         /// Get
@@ -63,7 +35,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpGet]
         [Route("{storageKey}")]
-        [Route("GetAsync/{storageKey}")]
+        [Route("Get/{storageKey}")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
@@ -79,7 +51,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpGet]
         [Route("")]
-        [Route("GetAsync")]
+        [Route("Get")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
@@ -88,21 +60,6 @@ namespace ServiceBricks
             return await base.GetAsync(storageKey);
         }
 
-        /// <summary>
-        /// Update
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPut]
-        [Route("Update")]
-        [Consumes("application/json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Update([FromBody] TDto dto)
-        {
-            return base.Update(dto);
-        }
 
         /// <summary>
         /// Update
@@ -111,7 +68,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPut]
         [Route("")]
-        [Route("UpdateAsync")]
+        [Route("Update")]
         [Consumes("application/json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -132,42 +89,11 @@ namespace ServiceBricks
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult UpdateAck([FromBody] TDto dto)
-        {
-            return base.UpdateAck(dto);
-        }
-
-        /// <summary>
-        /// Update
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPut]
-        [Route("UpdateAckAsync")]
-        [Consumes("application/json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
         public override async Task<ActionResult> UpdateAckAsync([FromBody] TDto dto, CancellationToken cancellationToken = default)
         {
             return await base.UpdateAckAsync(dto);
         }
 
-        /// <summary>
-        /// Create
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("Create")]
-        [Consumes("application/json")]
-        [ProducesResponseType((int)HttpStatusCode.Created)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Create([FromBody] TDto dto)
-        {
-            return base.Create(dto);
-        }
 
         /// <summary>
         /// Create
@@ -176,7 +102,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPost]
         [Route("")]
-        [Route("CreateAsync")]
+        [Route("Create")]
         [Consumes("application/json")]
         [ProducesResponseType((int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -185,6 +111,7 @@ namespace ServiceBricks
         {
             return await base.CreateAsync(dto);
         }
+
 
         /// <summary>
         /// Create
@@ -197,57 +124,12 @@ namespace ServiceBricks
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult CreateAck([FromBody] TDto dto)
-        {
-            return base.CreateAck(dto);
-        }
-
-        /// <summary>
-        /// Create
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("CreateAckAsync")]
-        [Consumes("application/json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.Created)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
         public override async Task<ActionResult> CreateAckAsync([FromBody] TDto dto, CancellationToken cancellationToken = default)
         {
             return await base.CreateAckAsync(dto);
         }
 
-        /// <summary>
-        /// Delete
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpDelete]
-        [Route("Delete/{storageKey}")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Delete([FromRoute] string storageKey)
-        {
-            return base.Delete(storageKey);
-        }
-
-        /// <summary>
-        /// Delete
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpDelete]
-        [Route("Delete")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult DeleteFromQuery([FromQuery] string storageKey)
-        {
-            return base.Delete(storageKey);
-        }
-
+       
         /// <summary>
         /// Delete
         /// </summary>
@@ -255,7 +137,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpDelete]
         [Route("{storageKey}")]
-        [Route("DeleteAsync/{storageKey}")]
+        [Route("Delete/{storageKey}")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
@@ -271,7 +153,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpDelete]
         [Route("")]
-        [Route("DeleteAsync")]
+        [Route("Delete")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
@@ -281,75 +163,21 @@ namespace ServiceBricks
         }
 
         /// <summary>
-        /// Query
+        /// ServiceQuery
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("Query")]
+        [Route("ServiceQuery")]
         [Consumes("application/json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Query([FromBody] ServiceQueryRequest request)
+        public override async Task<ActionResult> ServiceQueryAsync([FromBody] ServiceQueryRequest request, CancellationToken cancellationToken = default)
         {
-            return base.Query(request);
+            return await base.ServiceQueryAsync(request);
         }
 
-        /// <summary>
-        /// Query
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("QueryAsync")]
-        [Consumes("application/json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override async Task<ActionResult> QueryAsync([FromBody] ServiceQueryRequest request, CancellationToken cancellationToken = default)
-        {
-            return await base.QueryAsync(request);
-        }
-
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]
-        [Route("Patch/{storageKey}")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Patch(
-            [FromRoute] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            return base.Patch(storageKey, patchDocument);
-        }
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]
-        [Route("Patch")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult PatchFromQuery(
-            [FromQuery] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            return base.Patch(storageKey, patchDocument);
-        }
 
 
         /// <summary>
@@ -360,7 +188,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPatch]
         [Route("{storageKey}")]
-        [Route("PatchAsync/{storageKey}")]
+        [Route("Patch/{storageKey}")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -381,7 +209,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPatch]
         [Route("")]
-        [Route("PatchAsync")]
+        [Route("Patch")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -395,6 +223,7 @@ namespace ServiceBricks
         }
 
 
+
         /// <summary>
         /// Patch
         /// </summary>
@@ -403,45 +232,6 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPatch]
         [Route("PatchAck/{storageKey}")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult PatchAck(
-            [FromRoute] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            return base.PatchAck(storageKey, patchDocument);
-        }
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]
-        [Route("PatchAck")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult PatchAckFromQuery(
-            [FromQuery] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            return PatchAck(storageKey, patchDocument);
-        }
-
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]
-        [Route("PatchAckAsync/{storageKey}")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -461,7 +251,7 @@ namespace ServiceBricks
         /// <param name="patchDocument"></param>
         /// <returns></returns>
         [HttpPatch]
-        [Route("PatchAckAsync")]
+        [Route("PatchAck")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -481,21 +271,6 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPost]
         [Route("Validate")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]
-        public override ActionResult Validate([FromBody] TDto dto)
-        {
-            return base.Validate(dto);
-        }
-
-        /// <summary>
-        /// Validate
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("ValidateAsync")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         [Authorize(Policy = ServiceBricksConstants.SECURITY_POLICY_ADMIN)]

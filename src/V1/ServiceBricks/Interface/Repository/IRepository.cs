@@ -21,7 +21,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        Task<IResponse> CreateAsync(TDomain model);
+        Task<IResponse> CreateAsync(TDomain model, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update
@@ -35,7 +35,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        Task<IResponse> UpdateAsync(TDomain model);
+        Task<IResponse> UpdateAsync(TDomain model, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete
@@ -49,7 +49,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        Task<IResponse> DeleteAsync(TDomain model);
+        Task<IResponse> DeleteAsync(TDomain model, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get
@@ -63,20 +63,20 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        Task<IResponseItem<TDomain>> GetAsync(TDomain model);
+        Task<IResponseItem<TDomain>> GetAsync(TDomain model, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Query
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        IResponseItem<ServiceQueryResponse<TDomain>> Query(ServiceQueryRequest request);
+        IResponseItem<ServiceQueryResponse<TDomain>> ServiceQuery(ServiceQueryRequest request);
 
         /// <summary>
         /// Query
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        Task<IResponseItem<ServiceQueryResponse<TDomain>>> QueryAsync(ServiceQueryRequest request);
+        Task<IResponseItem<ServiceQueryResponse<TDomain>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default);
     }
 }

@@ -75,7 +75,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+        public override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken = default)
         {
             if (request == null)
                 return null;
@@ -95,7 +95,7 @@ namespace ServiceBricks
                 }
             }
 
-            return await base.SendAsync(request);
+            return await base.SendAsync(request, cancellationToken);
         }
 
         /// <summary>
@@ -144,7 +144,7 @@ namespace ServiceBricks
         /// Get the access token asynchronously.
         /// </summary>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<AccessTokenResponse>> GetAccessTokenAsync()
+        public virtual async Task<IResponseItem<AccessTokenResponse>> GetAccessTokenAsync(CancellationToken cancellationToken = default)
         {
             var response = new ResponseItem<AccessTokenResponse>();
             if (_bearerTokenCredentials == null || _bearerTokenCredentials.AccessTokenRequest == null)
@@ -158,10 +158,10 @@ namespace ServiceBricks
                 HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, _bearerTokenCredentials.AuthorizationUrl);
                 string data = JsonSerializer.Instance.SerializeObject(_bearerTokenCredentials.AccessTokenRequest);
                 request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
-                var result = await base.SendAsync(request);
+                var result = await base.SendAsync(request, cancellationToken);
                 if (result != null && result.IsSuccessStatusCode)
                 {
-                    var content = await result.Content.ReadAsStringAsync();
+                    var content = await result.Content.ReadAsStringAsync(cancellationToken);
                     response.Item = JsonSerializer.Instance.DeserializeObject<AccessTokenResponse>(content);
                 }
                 else
@@ -274,7 +274,7 @@ namespace ServiceBricks
         /// Make sure we obtain token
         /// </summary>
         /// <returns></returns>
-        private async Task<bool> EnsureAccessTokenAsync()
+        private async Task<bool> EnsureAccessTokenAsync(CancellationToken cancellationToken = default)
         {
             if (_bearerTokenCredentials == null)
                 return false;
@@ -288,7 +288,7 @@ namespace ServiceBricks
             }
 
             // Fallback to existing token call (which hits the server)
-            var respToken = await GetAccessTokenAsync();
+            var respToken = await GetAccessTokenAsync(cancellationToken);
             if (respToken.Error || respToken.Item == null)
                 return false;
 

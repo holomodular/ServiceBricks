@@ -29,7 +29,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="storageKey"></param>
         /// <returns></returns>
-        Task<IResponseItem<TDto>> GetAsync(string storageKey);
+        Task<IResponseItem<TDto>> GetAsync(string storageKey, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update
@@ -43,7 +43,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        Task<IResponseItem<TDto>> UpdateAsync(TDto dto);
+        Task<IResponseItem<TDto>> UpdateAsync(TDto dto, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update
@@ -57,7 +57,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        Task<IResponse> UpdateAckAsync(TDto dto);
+        Task<IResponse> UpdateAckAsync(TDto dto, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create
@@ -71,7 +71,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        Task<IResponseItem<TDto>> CreateAsync(TDto dto);
+        Task<IResponseItem<TDto>> CreateAsync(TDto dto, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create
@@ -85,7 +85,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        Task<IResponse> CreateAckAsync(TDto dto);
+        Task<IResponse> CreateAckAsync(TDto dto, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete
@@ -99,21 +99,21 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="storageKey"></param>
         /// <returns></returns>
-        Task<IResponse> DeleteAsync(string storageKey);
+        Task<IResponse> DeleteAsync(string storageKey, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Query
         /// </summary>
         /// <param name="serviceQueryRequest"></param>
         /// <returns></returns>
-        IResponseItem<ServiceQueryResponse<TDto>> Query(ServiceQueryRequest serviceQueryRequest);
+        IResponseItem<ServiceQueryResponse<TDto>> ServiceQuery(ServiceQueryRequest serviceQueryRequest);
 
         /// <summary>
         /// Query
         /// </summary>
         /// <param name="serviceQueryRequest"></param>
         /// <returns></returns>
-        Task<IResponseItem<ServiceQueryResponse<TDto>>> QueryAsync(ServiceQueryRequest serviceQueryRequest);
+        Task<IResponseItem<ServiceQueryResponse<TDto>>> ServiceQueryAsync(ServiceQueryRequest serviceQueryRequest, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Patch
@@ -129,7 +129,7 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <param name="patchDocument"></param>
         /// <returns></returns>
-        Task<IResponseItem<TDto>> PatchAsync(string storageKey, JsonPatchDocument<TDto> patchDocument);
+        Task<IResponseItem<TDto>> PatchAsync(string storageKey, JsonPatchDocument<TDto> patchDocument, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Patch
@@ -145,7 +145,7 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <param name="patchDocument"></param>
         /// <returns></returns>
-        Task<IResponse> PatchAckAsync(string storageKey, JsonPatchDocument<TDto> patchDocument);
+        Task<IResponse> PatchAckAsync(string storageKey, JsonPatchDocument<TDto> patchDocument, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Validate.
@@ -159,7 +159,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        Task<IResponse> ValidateAsync(TDto dto);
+        Task<IResponse> ValidateAsync(TDto dto, CancellationToken cancellationToken = default);
 
     }
 }

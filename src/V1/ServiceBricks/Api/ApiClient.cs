@@ -144,7 +144,7 @@ namespace ServiceBricks
                 var result = Send(request);
                 if (result == null)
                 {
-                    _logger.LogError("ApiClient SendAsync returned null");
+                    _logger.LogError("ApiClient Send returned null");
                     resp.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_REST_CLIENT));
                     return resp;
                 }
@@ -203,7 +203,7 @@ namespace ServiceBricks
         /// <typeparam name="TModel"></typeparam>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TModel>> ExecuteAsync<TModel>(HttpRequestMessage request)
+        public virtual async Task<IResponseItem<TModel>> ExecuteAsync<TModel>(HttpRequestMessage request, CancellationToken cancellationToken = default)
         {
             // Validation
             var resp = new ResponseItem<TModel>();
@@ -216,7 +216,7 @@ namespace ServiceBricks
             try
             {
                 // Send and get response
-                var result = await SendAsync(request);
+                var result = await SendAsync(request, cancellationToken);
                 if (result == null)
                 {
                     _logger.LogError("ApiClient SendAsync returned null");
@@ -227,7 +227,7 @@ namespace ServiceBricks
                 // Get content
                 string content = null;
                 if (result.Content != null)
-                    content = await result.Content.ReadAsStringAsync();
+                    content = await result.Content.ReadAsStringAsync(cancellationToken);
 
                 // Check response status
                 if (result.IsSuccessStatusCode)
@@ -302,18 +302,18 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="storageKey"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDto>> GetAsync(string storageKey)
+        public virtual async Task<IResponseItem<TDto>> GetAsync(string storageKey, CancellationToken cancellationToken = default)
         {
             // Create request
             var encodedStorageKey = Uri.EscapeDataString(storageKey ?? string.Empty);
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Get,
-                $"{BaseUrl}/{ApiResource}/GetAsync?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
+                $"{BaseUrl}/{ApiResource}/Get?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
             {
-                var resp = await ExecuteAsync<ResponseItem<TDto>>(request);
+                var resp = await ExecuteAsync<ResponseItem<TDto>>(request, cancellationToken);
                 if (resp.Success && resp.Item != null)
                     return resp.Item;
 
@@ -367,7 +367,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDto>> UpdateAsync(TDto dto)
+        public virtual async Task<IResponseItem<TDto>> UpdateAsync(TDto dto, CancellationToken cancellationToken = default)
         {
             // Validation
             if (dto == null)
@@ -380,14 +380,14 @@ namespace ServiceBricks
             // Create request
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Put,
-                $"{BaseUrl}/{ApiResource}/UpdateAsync?format={GetResponseFormat()}");
+                $"{BaseUrl}/{ApiResource}/Update?format={GetResponseFormat()}");
             string data = JsonSerializer.Instance.SerializeObject(dto);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
             {
-                var resp = await ExecuteAsync<ResponseItem<TDto>>(request);
+                var resp = await ExecuteAsync<ResponseItem<TDto>>(request, cancellationToken);
                 if (resp.Success && resp.Item != null)
                     return resp.Item;
 
@@ -396,7 +396,7 @@ namespace ServiceBricks
                 return respEr;
             }
             else
-                return await ExecuteAsync<TDto>(request);
+                return await ExecuteAsync<TDto>(request, cancellationToken);
         }
 
         /// <summary>
@@ -433,7 +433,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> UpdateAckAsync(TDto dto)
+        public virtual async Task<IResponse> UpdateAckAsync(TDto dto, CancellationToken cancellationToken = default)
         {
             // Validation
             if (dto == null)
@@ -446,15 +446,15 @@ namespace ServiceBricks
             // Create request
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Put,
-                $"{BaseUrl}/{ApiResource}/UpdateAckAsync?format={GetResponseFormat()}");
+                $"{BaseUrl}/{ApiResource}/UpdateAck?format={GetResponseFormat()}");
             string data = JsonSerializer.Instance.SerializeObject(dto);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
-                return await ExecuteAsync<Response>(request);                
+                return await ExecuteAsync<Response>(request, cancellationToken);                
             else
-                return await ExecuteAsync<bool>(request);
+                return await ExecuteAsync<bool>(request, cancellationToken);
         }
 
         /// <summary>
@@ -499,7 +499,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDto>> CreateAsync(TDto dto)
+        public virtual async Task<IResponseItem<TDto>> CreateAsync(TDto dto, CancellationToken cancellationToken = default)
         {
             // Validation
             if (dto == null)
@@ -512,14 +512,14 @@ namespace ServiceBricks
             // Create request
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Post,
-                $"{BaseUrl}/{ApiResource}/CreateAsync?format={GetResponseFormat()}");
+                $"{BaseUrl}/{ApiResource}/Create?format={GetResponseFormat()}");
             string data = JsonSerializer.Instance.SerializeObject(dto);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
             {
-                var resp = await ExecuteAsync<ResponseItem<TDto>>(request);
+                var resp = await ExecuteAsync<ResponseItem<TDto>>(request, cancellationToken);
                 if (resp.Success && resp.Item != null)
                     return resp.Item;
 
@@ -528,7 +528,7 @@ namespace ServiceBricks
                 return respEr;
             }
             else
-                return await ExecuteAsync<TDto>(request);
+                return await ExecuteAsync<TDto>(request, cancellationToken);
         }
 
         /// <summary>
@@ -565,7 +565,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> CreateAckAsync(TDto dto)
+        public virtual async Task<IResponse> CreateAckAsync(TDto dto, CancellationToken cancellationToken = default)
         {
             // Validation
             if (dto == null)
@@ -578,15 +578,15 @@ namespace ServiceBricks
             // Create request
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Post,
-                $"{BaseUrl}/{ApiResource}/CreateAckAsync?format={GetResponseFormat()}");
+                $"{BaseUrl}/{ApiResource}/CreateAck?format={GetResponseFormat()}");
             string data = JsonSerializer.Instance.SerializeObject(dto);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
-                return await ExecuteAsync<Response>(request);                
+                return await ExecuteAsync<Response>(request, cancellationToken);                
             else
-                return await ExecuteAsync<bool>(request);
+                return await ExecuteAsync<bool>(request, cancellationToken);
         }
 
         /// <summary>
@@ -613,27 +613,27 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="storageKey"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> DeleteAsync(string storageKey)
+        public virtual async Task<IResponse> DeleteAsync(string storageKey, CancellationToken cancellationToken = default)
         {
             // Create request
             var encodedStorageKey = Uri.EscapeDataString(storageKey ?? string.Empty);
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Delete,
-                $"{BaseUrl}/{ApiResource}/DeleteAsync?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
+                $"{BaseUrl}/{ApiResource}/Delete?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
-                return await ExecuteAsync<Response>(request);
+                return await ExecuteAsync<Response>(request, cancellationToken);
             else
-                return await ExecuteAsync<bool>(request);
+                return await ExecuteAsync<bool>(request, cancellationToken);
         }
 
         /// <summary>
-        /// Query domain objects.
+        /// ServiceQuery domain objects.
         /// </summary>
         /// <param name="req"></param>
         /// <returns></returns>
-        public virtual IResponseItem<ServiceQueryResponse<TDto>> Query(ServiceQueryRequest serviceQueryRequest)
+        public virtual IResponseItem<ServiceQueryResponse<TDto>> ServiceQuery(ServiceQueryRequest serviceQueryRequest)
         {
             // Validation
             if (serviceQueryRequest == null)
@@ -646,7 +646,7 @@ namespace ServiceBricks
             // Create request
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Post,
-                $"{BaseUrl}/{ApiResource}/Query?format={GetResponseFormat()}");
+                $"{BaseUrl}/{ApiResource}/ServiceQuery?format={GetResponseFormat()}");
             string data = JsonSerializer.Instance.SerializeObject(serviceQueryRequest);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
 
@@ -666,11 +666,11 @@ namespace ServiceBricks
         }
 
         /// <summary>
-        /// Query domain objects.
+        /// ServiceQuery domain objects.
         /// </summary>
         /// <param name="req"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<ServiceQueryResponse<TDto>>> QueryAsync(ServiceQueryRequest serviceQueryRequest)
+        public virtual async Task<IResponseItem<ServiceQueryResponse<TDto>>> ServiceQueryAsync(ServiceQueryRequest serviceQueryRequest, CancellationToken cancellationToken = default)
         {
             // Validation
             if (serviceQueryRequest == null)
@@ -683,14 +683,14 @@ namespace ServiceBricks
             // Create request
             HttpRequestMessage request = new HttpRequestMessage(
                 HttpMethod.Post,
-                $"{BaseUrl}/{ApiResource}/QueryAsync?format={GetResponseFormat()}");
+                $"{BaseUrl}/{ApiResource}/ServiceQuery?format={GetResponseFormat()}");
             string data = JsonSerializer.Instance.SerializeObject(serviceQueryRequest);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSON);
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
             {
-                var resp = await ExecuteAsync<ResponseItem<ServiceQueryResponse<TDto>>>(request);
+                var resp = await ExecuteAsync<ResponseItem<ServiceQueryResponse<TDto>>>(request, cancellationToken);
                 if (resp.Success && resp.Item != null)
                     return resp.Item;
 
@@ -699,7 +699,7 @@ namespace ServiceBricks
                 return respEr;
             }
             else
-                return await ExecuteAsync<ServiceQueryResponse<TDto>>(request);
+                return await ExecuteAsync<ServiceQueryResponse<TDto>>(request, cancellationToken);
         }
 
         /// <summary>
@@ -754,7 +754,7 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <param name="patchDocument"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDto>> PatchAsync(string storageKey, JsonPatchDocument<TDto> patchDocument)
+        public virtual async Task<IResponseItem<TDto>> PatchAsync(string storageKey, JsonPatchDocument<TDto> patchDocument, CancellationToken cancellationToken = default)
         {
             // Validation
             if (string.IsNullOrEmpty(storageKey))
@@ -775,7 +775,7 @@ namespace ServiceBricks
             var encodedStorageKey = Uri.EscapeDataString(storageKey ?? string.Empty);
             var request = new HttpRequestMessage(
                 HttpMethod.Patch,
-                $"{BaseUrl}/{ApiResource}/PatchAsync?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
+                $"{BaseUrl}/{ApiResource}/Patch?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
 
             var data = JsonSerializer.Instance.SerializeObject(patchDocument);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSONPATCH);
@@ -783,7 +783,7 @@ namespace ServiceBricks
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
             {
-                var resp = await ExecuteAsync<ResponseItem<TDto>>(request);
+                var resp = await ExecuteAsync<ResponseItem<TDto>>(request, cancellationToken);
                 if (resp.Success && resp.Item != null)
                     return resp.Item;
 
@@ -792,7 +792,7 @@ namespace ServiceBricks
                 return respEr;
             }
             else
-                return await ExecuteAsync<TDto>(request);
+                return await ExecuteAsync<TDto>(request, cancellationToken);
         }
 
 
@@ -840,7 +840,7 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <param name="patchDocument"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> PatchAckAsync(string storageKey, JsonPatchDocument<TDto> patchDocument)
+        public virtual async Task<IResponse> PatchAckAsync(string storageKey, JsonPatchDocument<TDto> patchDocument, CancellationToken cancellationToken = default)
         {
             // Validation
             if (string.IsNullOrEmpty(storageKey))
@@ -860,16 +860,16 @@ namespace ServiceBricks
             var encodedStorageKey = Uri.EscapeDataString(storageKey ?? string.Empty);
             var request = new HttpRequestMessage(
                 HttpMethod.Patch,
-                $"{BaseUrl}/{ApiResource}/PatchAckAsync?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
+                $"{BaseUrl}/{ApiResource}/PatchAck?format={GetResponseFormat()}&storageKey={encodedStorageKey}");
 
             var data = JsonSerializer.Instance.SerializeObject(patchDocument);
             request.Content = new StringContent(data, Encoding.UTF8, CONTENTTYPE_APPLICATIONJSONPATCH);
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
-                return await ExecuteAsync<Response>(request);
+                return await ExecuteAsync<Response>(request, cancellationToken);
             else
-                return await ExecuteAsync<bool>(request);
+                return await ExecuteAsync<bool>(request, cancellationToken);
         }
 
 
@@ -908,7 +908,7 @@ namespace ServiceBricks
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> ValidateAsync(TDto dto)
+        public virtual async Task<IResponse> ValidateAsync(TDto dto, CancellationToken cancellationToken = default)
         {
             // Validation
             if (dto == null)
@@ -927,9 +927,9 @@ namespace ServiceBricks
 
             // Execute request
             if (ApiResponseFormat == ApiResponseFormat.modern)
-                return await ExecuteAsync<Response>(request);
+                return await ExecuteAsync<Response>(request, cancellationToken);
             else
-                return await ExecuteAsync<bool>(request);
+                return await ExecuteAsync<bool>(request, cancellationToken);
         }
 
     }

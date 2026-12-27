@@ -10,8 +10,9 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
     public class ExampleApiController : ApiController<ExampleDto>, IExampleApiController, IApiController<ExampleDto>
     {
         public ExampleApiController(
-            IApiService<ExampleDto> apiService,
-            IOptions<ApiOptions> apiConfigOptions) : base(apiService, apiConfigOptions)
+            IApiService<ExampleDto> apiService,            
+            IOptions<ApiOptions> apiConfigOptions,
+            IBusinessRuleService businessRuleService) : base(apiService, apiConfigOptions, businessRuleService)
         {
         }
     }
@@ -22,8 +23,9 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
     public class ExampleProcessQueueApiController : ApiController<ExampleWorkProcessDto>, IExampleProcessQueueApiController, IApiController<ExampleWorkProcessDto>
     {
         public ExampleProcessQueueApiController(
-            IApiService<ExampleWorkProcessDto> apiService,
-            IOptions<ApiOptions> apiConfigOptions) : base(apiService, apiConfigOptions)
+            IApiService<ExampleWorkProcessDto> apiService,            
+            IOptions<ApiOptions> apiConfigOptions,
+            IBusinessRuleService businessRuleService) : base(apiService, apiConfigOptions, businessRuleService)
         {
         }
     }

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Version>1.4.0</Version>
+		<Version>1.5.0-a</Version>
 		<Description>The open source microservices platform. Visit https://ServiceBricks.com to learn more.</Description>
 		<PackageId>ServiceBricks.Storage.EntityFrameworkCore</PackageId>
 		<Title>ServiceBricks.Storage.EntityFrameworkCore</Title>
@@ -9,16 +9,16 @@
 		<Authors>holomodular</Authors>
 		<Company>HoloModular LLC</Company>
 		<Product>ServiceBricks</Product>
-		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
 		<Nullable>disable</Nullable>
-		<Copyright>Copyright © 2025 HoloModular LLC. All Rights Reserved. Visit https://HoloModular.com to learn more.</Copyright>
+		<Copyright>Copyright © 2026 HoloModular LLC. All Rights Reserved. Visit https://HoloModular.com to learn more.</Copyright>
 		<PackageProjectUrl>https://ServiceBricks.com</PackageProjectUrl>
-		<PackageIcon>logo.png</PackageIcon>
+		<PackageIcon>Icon.png</PackageIcon>
 		<PackageTags>servicebricks;storage;entityframeworkcore;efc</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<SignAssembly>True</SignAssembly>
-		<AssemblyOriginatorKeyFile>Resource\ServiceBricks.Storage.EntityFrameworkCore.snk</AssemblyOriginatorKeyFile>
-		<PackageReadmeFile>readme.md</PackageReadmeFile>
+		<AssemblyOriginatorKeyFile>..\ServiceBricks.snk</AssemblyOriginatorKeyFile>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 		<RepositoryType>git</RepositoryType>
@@ -26,36 +26,33 @@
 		<IsPackable>True</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
-		<None Include="Resource\readme.md" Pack="True" PackagePath="\" />
-		<None Include="Resource\logo.png">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
+		<None Include="..\..\..\README.md" Pack="True" PackagePath="\" />
+		<None Include="..\..\..\Icon.png" Pack="True" PackagePath="\" />
 	</ItemGroup>
-
 	<ItemGroup>
 		<ProjectReference Include="..\ServiceBricks\ServiceBricks.csproj" />
-	</ItemGroup>
-	
+	</ItemGroup>	
 	<ItemGroup>		
-		<PackageReference Include="ServiceQuery.EntityFrameworkCore" Version="2.2.4" />
+		<PackageReference Include="ServiceQuery.EntityFrameworkCore" Version="[2.3.0,3.0.0)" />
 	</ItemGroup>
-
+	<!-- 
 	<ItemGroup Condition=" '$(TargetFramework)' == 'net6.0' ">
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.36" />
 	</ItemGroup>
 	<ItemGroup Condition=" '$(TargetFramework)' == 'net7.0' ">
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.20" />
 	</ItemGroup>
+	-->
 	<ItemGroup Condition=" '$(TargetFramework)' == 'net8.0' ">
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.11" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.23" />
 	</ItemGroup>
 	<ItemGroup Condition=" '$(TargetFramework)' == 'net9.0' ">
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.11" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.23" />
 	</ItemGroup>
 	<ItemGroup Condition=" '$(TargetFramework)' == 'net10.0' ">
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
 	</ItemGroup>
-	
-
+	<ItemGroup Condition=" '$(TargetFramework)' == 'net11.0' ">
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+	</ItemGroup>	
 </Project>

@@ -100,12 +100,12 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// Commit the transaction.
         /// </summary>
         /// <returns></returns>
-        public virtual async Task<IResponse> SaveChangesAsync()
+        public virtual async Task<IResponse> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
             {
-                await Context.SaveChangesAsync();
+                await Context.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
@@ -149,7 +149,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> DeleteAsync(TDomain obj)
+        public virtual async Task<IResponse> DeleteAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
@@ -161,7 +161,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
 
                 DbSet.Remove(obj);
 
-                await Context.SaveChangesAsync();
+                await Context.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
@@ -200,14 +200,14 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> CreateAsync(TDomain obj)
+        public virtual async Task<IResponse> CreateAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             Response resp = new Response();
             try
             {
-                await DbSet.AddAsync(obj);
+                await DbSet.AddAsync(obj, cancellationToken);
 
-                await Context.SaveChangesAsync();
+                await Context.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
@@ -250,7 +250,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> UpdateAsync(TDomain obj)
+        public virtual async Task<IResponse> UpdateAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
@@ -261,7 +261,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
                     Context.Entry(existing).State = EntityState.Detached;
                 DbSet.Attach(obj).State = EntityState.Modified;
 
-                await Context.SaveChangesAsync();
+                await Context.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
@@ -301,7 +301,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// GetItem domain objects.
         /// </summary>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDomain>> GetAsync(TDomain obj)
+        public virtual async Task<IResponseItem<TDomain>> GetAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var response = new ResponseItem<TDomain>();
             try
@@ -310,7 +310,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
                 query = obj.DomainGetIQueryableDefaults(query);
 
                 var getItemExpression = obj.DomainGetItemFilter(obj);
-                response.Item = await query.Where(getItemExpression).AsNoTracking().FirstOrDefaultAsync();
+                response.Item = await query.Where(getItemExpression).AsNoTracking().FirstOrDefaultAsync(cancellationToken);
                 return response;
             }
             catch (Exception ex)
@@ -345,7 +345,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual IResponseItem<ServiceQueryResponse<TDomain>> Query(ServiceQueryRequest request)
+        public virtual IResponseItem<ServiceQueryResponse<TDomain>> ServiceQuery(ServiceQueryRequest request)
         {
             ResponseItem<ServiceQueryResponse<TDomain>> response = new ResponseItem<ServiceQueryResponse<TDomain>>();
             try
@@ -362,13 +362,13 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
             catch (ServiceQueryException sqe)
             {
                 if (LogServiceQueryErrors)
-                    _logger.LogError(sqe, $"{nameof(Query)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(sqe, $"{nameof(ServiceQuery)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(sqe, LocalizationResource.ERROR_SERVICEQUERY));
             }
             catch (Exception ex)
             {
                 if (LogExceptions)
-                    _logger.LogError(ex, $"{nameof(Query)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(ex, $"{nameof(ServiceQuery)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(ex, LocalizationResource.ERROR_STORAGE));
             }
             return response;
@@ -379,7 +379,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomain>>> QueryAsync(ServiceQueryRequest request)
+        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomain>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default)
         {
             ResponseItem<ServiceQueryResponse<TDomain>> response = new ResponseItem<ServiceQueryResponse<TDomain>>();
             try
@@ -390,19 +390,19 @@ namespace ServiceBricks.Storage.EntityFrameworkCore
                     return response;
                 }
                 var queryable = GetQueryable();
-                response.Item = await request.ExecuteAsync(queryable, ServiceQueryOptions);
+                response.Item = await request.ExecuteAsync(queryable, ServiceQueryOptions, cancellationToken);
                 return response;
             }
             catch (ServiceQueryException sqe)
             {
                 if (LogServiceQueryErrors)
-                    _logger.LogError(sqe, $"{nameof(QueryAsync)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(sqe, $"{nameof(ServiceQueryAsync)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(sqe, LocalizationResource.ERROR_SERVICEQUERY));
             }
             catch (Exception ex)
             {
                 if (LogExceptions)
-                    _logger.LogError(ex, $"{nameof(QueryAsync)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(ex, $"{nameof(ServiceQueryAsync)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(ex, LocalizationResource.ERROR_STORAGE));
             }
             return response;

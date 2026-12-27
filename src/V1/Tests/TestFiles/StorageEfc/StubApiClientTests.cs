@@ -27,7 +27,8 @@ namespace ServiceBricks.Xunit
         {
             var apioptions = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = false });
             var apiservice = serviceProvider.GetRequiredService<IApiService<ExampleDto>>();
-            var controller = new ExampleApiController(apiservice, apioptions);
+            var businessRuleService = serviceProvider.GetRequiredService<IBusinessRuleService>();
+            var controller = new ExampleApiController(apiservice, apioptions, businessRuleService);
             
             var config = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string>
@@ -53,7 +54,8 @@ namespace ServiceBricks.Xunit
         {
             var apioptions = new OptionsWrapper<ApiOptions>(new ApiOptions() { ReturnResponseObject = true });
             var apiservice = serviceProvider.GetRequiredService<IApiService<ExampleDto>>();
-            var controller = new ExampleApiController(apiservice, apioptions);
+            var businessRuleService = serviceProvider.GetRequiredService<IBusinessRuleService>();
+            var controller = new ExampleApiController(apiservice, apioptions, businessRuleService);
             
             var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string>

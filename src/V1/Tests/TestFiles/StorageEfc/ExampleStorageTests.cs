@@ -24,7 +24,7 @@ namespace ServiceBricks.Storage.EntityFrameworkCore.Xunit
 
             efcs.SaveChanges();
 
-            await efcs.SaveChangesAsync();
+            await efcs.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             efcs.DetachAllEntities();
         }

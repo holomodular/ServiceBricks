@@ -74,15 +74,15 @@ namespace ServiceBricks.Xunit
                 if (request.Content != null)
                     content = request.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                 string format = "modern";
-                if(url.Contains("format=", StringComparison.InvariantCultureIgnoreCase))
+                if (url.Contains("format=", StringComparison.InvariantCultureIgnoreCase))
                     format = url.Substring(url.IndexOf("format=", StringComparison.InvariantCultureIgnoreCase) + 7);
                 if (request.Method == HttpMethod.Get)
-                {                    
+                {
                     GetCalled = true;
                     if (_service != null && url.Contains("storageKey=", StringComparison.InvariantCultureIgnoreCase))
                     {
                         var storageKey = url.Substring(url.IndexOf("storageKey=", StringComparison.InvariantCultureIgnoreCase) + 11);
-                        var resp = _service.Get(storageKey);
+                        var resp = _service.GetAsync(storageKey).GetAwaiter().GetResult();
                         return GetClientResponse(resp);
                     }
                 }
@@ -94,7 +94,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<TDto>(content);
-                            var resp = _service.UpdateAck(dto);
+                            var resp = _service.UpdateAckAsync(dto).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -104,7 +104,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<TDto>(content);
-                            var resp = _service.Update(dto);
+                            var resp = _service.UpdateAsync(dto).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -115,13 +115,13 @@ namespace ServiceBricks.Xunit
                     if (_service != null && url.Contains("storageKey=", StringComparison.InvariantCultureIgnoreCase))
                     {
                         var storageKey = url.Substring(url.IndexOf("storageKey=", StringComparison.InvariantCultureIgnoreCase) + 11);
-                        var resp = _service.Delete(storageKey);
+                        var resp = _service.DeleteAsync(storageKey).GetAwaiter().GetResult();
                         return GetClientResponse(resp);
                     }
                 }
                 else if (request.Method == HttpMethod.Patch)
                 {
-                    
+
                     if (url.Contains("patchack", StringComparison.InvariantCultureIgnoreCase))
                     {
                         PatchAckCalled = true;
@@ -129,7 +129,7 @@ namespace ServiceBricks.Xunit
                         {
                             var storageKey = url.Substring(url.IndexOf("storageKey=", StringComparison.InvariantCultureIgnoreCase) + 11);
                             var obj = JsonSerializer.Instance.DeserializeObject<Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<TDto>>(content);
-                            var resp = _service.PatchAck(storageKey, obj);
+                            var resp = _service.PatchAckAsync(storageKey, obj).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -140,11 +140,11 @@ namespace ServiceBricks.Xunit
                         {
                             var storageKey = url.Substring(url.IndexOf("storageKey=", StringComparison.InvariantCultureIgnoreCase) + 11);
                             var obj = JsonSerializer.Instance.DeserializeObject<Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<TDto>>(content);
-                            var resp = _service.Patch(storageKey, obj);
+                            var resp = _service.PatchAsync(storageKey, obj).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
-                    
+
                 }
                 else if (request.Method == HttpMethod.Post)
                 {
@@ -154,7 +154,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<TDto>(content);
-                            var resp = _service.Validate(dto);
+                            var resp = _service.ValidateAsync(dto).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -164,7 +164,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<ServiceQueryRequest>(content);
-                            var resp = _service.Query(dto);
+                            var resp = _service.ServiceQueryAsync(dto).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -174,7 +174,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<TDto>(content);
-                            var resp = _service.CreateAck(dto);
+                            var resp = _service.CreateAckAsync(dto).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -184,7 +184,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<TDto>(content);
-                            var resp = _service.Create(dto);
+                            var resp = _service.CreateAsync(dto).GetAwaiter().GetResult();
                             return GetClientResponse(resp);
                         }
                     }
@@ -289,7 +289,7 @@ namespace ServiceBricks.Xunit
                     if (_service != null && url.Contains("storageKey=", StringComparison.InvariantCultureIgnoreCase))
                     {
                         var storageKey = url.Substring(url.IndexOf("storageKey=", StringComparison.InvariantCultureIgnoreCase) + 11);
-                        var resp = _service.Delete(storageKey);
+                        var resp = await _service.DeleteAsync(storageKey);
                         return GetClientResponse(resp);
                     }
                 }
@@ -337,7 +337,7 @@ namespace ServiceBricks.Xunit
                         if (_service != null)
                         {
                             var dto = JsonSerializer.Instance.DeserializeObject<ServiceQueryRequest>(content);
-                            var resp = await _service.QueryAsync(dto);
+                            var resp = await _service.ServiceQueryAsync(dto);
                             return GetClientResponse(resp);
                         }
                     }
@@ -391,8 +391,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiClientCallNoAuthSuccess()
+        public virtual async Task ApiClientCallNoAuthSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
             var options = new ClientApiOptions()
             {
@@ -462,7 +467,7 @@ namespace ServiceBricks.Xunit
 
             // Query
             Assert.True(!handler.QueryCalled);
-            client.Query(new ServiceQueryRequest());
+            client.ServiceQuery(new ServiceQueryRequest());
             Assert.True(handler.SendCalled);
             Assert.True(handler.QueryCalled);
             Assert.True(!handler.GetAccessTokenCalled);
@@ -491,14 +496,17 @@ namespace ServiceBricks.Xunit
             Assert.True(handler.ValidateCalled);
             Assert.True(!handler.GetAccessTokenCalled);
             handler.ValidateCalled = false;
-
-
-            return Task.CompletedTask;
+           
         }
 
         [Fact]
         public virtual async Task ApiClientCallNoAuthSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
             var options = new ClientApiOptions()
             {
@@ -519,7 +527,7 @@ namespace ServiceBricks.Xunit
 
             // Get
             Assert.True(!handler.GetAsyncCalled);
-            await client.GetAsync(dto.StorageKey);
+            await client.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.GetAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -528,7 +536,7 @@ namespace ServiceBricks.Xunit
 
             // Create
             Assert.True(!handler.CreateAsyncCalled);
-            await client.CreateAsync(dto);
+            await client.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.CreateAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -536,7 +544,7 @@ namespace ServiceBricks.Xunit
 
             // CreateAck
             Assert.True(!handler.CreateAckAsyncCalled);
-            await client.CreateAckAsync(dto);
+            await client.CreateAckAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.CreateAckAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -544,7 +552,7 @@ namespace ServiceBricks.Xunit
 
             // Update
             Assert.True(!handler.UpdateAsyncCalled);
-            await client.UpdateAsync(dto);
+            await client.UpdateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.UpdateAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -552,7 +560,7 @@ namespace ServiceBricks.Xunit
 
             // UpdateAck
             Assert.True(!handler.UpdateAckAsyncCalled);
-            await client.UpdateAckAsync(dto);
+            await client.UpdateAckAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.UpdateAckAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -560,7 +568,7 @@ namespace ServiceBricks.Xunit
 
             // Delete
             Assert.True(!handler.DeleteAsyncCalled);
-            await client.DeleteAsync(dto.StorageKey);
+            await client.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.DeleteAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -568,7 +576,7 @@ namespace ServiceBricks.Xunit
 
             // Query
             Assert.True(!handler.QueryAsyncCalled);
-            await client.QueryAsync(new ServiceQueryRequest());
+            await client.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.QueryAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -576,7 +584,7 @@ namespace ServiceBricks.Xunit
 
             // Patch
             Assert.True(!handler.PatchAsyncCalled);
-            await client.PatchAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>());
+            await client.PatchAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>(), TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.PatchAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -584,7 +592,7 @@ namespace ServiceBricks.Xunit
 
             // PatchAck
             Assert.True(!handler.PatchAckAsyncCalled);
-            await client.PatchAckAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>());
+            await client.PatchAckAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>(), TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.PatchAckAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -592,7 +600,7 @@ namespace ServiceBricks.Xunit
 
             // Validate
             Assert.True(!handler.ValidateAsyncCalled);
-            await client.ValidateAsync(dto);
+            await client.ValidateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.ValidateAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
@@ -600,8 +608,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiClientCallWithAuthSuccess()
+        public virtual async Task ApiClientCallWithAuthSuccess()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
             var options = new ClientApiOptions()
             {
@@ -685,7 +698,7 @@ namespace ServiceBricks.Xunit
 
             // Query
             Assert.True(!handler.QueryCalled);
-            client.Query(new ServiceQueryRequest());
+            client.ServiceQuery(new ServiceQueryRequest());
             Assert.True(handler.QueryCalled);
             Assert.True(handler.SendCalled);
             Assert.True(!handler.GetAccessTokenCalled); // Cached
@@ -722,13 +735,17 @@ namespace ServiceBricks.Xunit
             handler.ValidateCalled = false;
             handler.GetAccessTokenCalled = false;
             handler.SendCalled = false;
-
-            return Task.CompletedTask;
+           
         }
 
         [Fact]
         public virtual async Task ApiClientCallWithAuthSuccessAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
             var options = new ClientApiOptions()
             {
@@ -753,7 +770,7 @@ namespace ServiceBricks.Xunit
 
             // Get
             Assert.True(!handler.GetAsyncCalled);
-            await client.GetAsync(dto.StorageKey);
+            await client.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.GetAccessTokenAsyncCalled);
             handler.SendAsyncCalled = false;
@@ -761,7 +778,7 @@ namespace ServiceBricks.Xunit
 
             // Create
             Assert.True(!handler.CreateAsyncCalled);
-            await client.CreateAsync(dto);
+            await client.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.CreateAsyncCalled);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -770,7 +787,7 @@ namespace ServiceBricks.Xunit
 
             // CreateAck
             Assert.True(!handler.CreateAckAsyncCalled);
-            await client.CreateAckAsync(dto);
+            await client.CreateAckAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.CreateAckAsyncCalled);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -779,7 +796,7 @@ namespace ServiceBricks.Xunit
 
             // Update
             Assert.True(!handler.UpdateAsyncCalled);
-            await client.UpdateAsync(dto);
+            await client.UpdateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.UpdateAsyncCalled);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -788,7 +805,7 @@ namespace ServiceBricks.Xunit
 
             // UpdateAck
             Assert.True(!handler.UpdateAsyncCalled);
-            await client.UpdateAckAsync(dto);
+            await client.UpdateAckAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.UpdateAckAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -797,7 +814,7 @@ namespace ServiceBricks.Xunit
 
             // Delete
             Assert.True(!handler.DeleteAsyncCalled);
-            await client.DeleteAsync(dto.StorageKey);
+            await client.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.DeleteAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -806,7 +823,7 @@ namespace ServiceBricks.Xunit
 
             // Query
             Assert.True(!handler.QueryAsyncCalled);
-            await client.QueryAsync(new ServiceQueryRequest());
+            await client.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.QueryAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -815,7 +832,7 @@ namespace ServiceBricks.Xunit
 
             // Patch
             Assert.True(!handler.PatchAsyncCalled);
-            await client.PatchAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>());
+            await client.PatchAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>(), TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.PatchAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -824,7 +841,7 @@ namespace ServiceBricks.Xunit
 
             // PatchAck
             Assert.True(!handler.PatchAckAsyncCalled);
-            await client.PatchAckAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>());
+            await client.PatchAckAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>(), TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.PatchAckAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -832,7 +849,7 @@ namespace ServiceBricks.Xunit
 
             // Validate
             Assert.True(!handler.ValidateAsyncCalled);
-            await client.ValidateAsync(dto);
+            await client.ValidateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(handler.SendAsyncCalled);
             Assert.True(handler.ValidateAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
@@ -840,8 +857,13 @@ namespace ServiceBricks.Xunit
         }
 
         [Fact]
-        public virtual Task ApiClientCallNullSendError()
+        public virtual async Task ApiClientCallNullSendError()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
             var options = new ClientApiOptions()
             {
@@ -885,7 +907,7 @@ namespace ServiceBricks.Xunit
             Assert.True(respDelete.Error);
 
             // Query
-            var respQuery = client.Query(new ServiceQueryRequest());
+            var respQuery = client.ServiceQuery(new ServiceQueryRequest());
             Assert.True(respQuery.Error);
 
             // Patch
@@ -899,13 +921,17 @@ namespace ServiceBricks.Xunit
             // Validate
             var respValidate = client.Validate(dto);
             Assert.True(respValidate.Error);
-
-            return Task.CompletedTask;
+           
         }
 
         [Fact]
         public virtual async Task ApiClientCallNullSendErrorAsync()
         {
+            // Start ServiceBricks Async
+            if (SystemManager == null || SystemManager.ServiceProvider == null)
+                throw new ArgumentNullException(nameof(SystemManager));
+            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+
             var loggerFactory = SystemManager.ServiceProvider.GetRequiredService<ILoggerFactory>();
             var options = new ClientApiOptions()
             {
@@ -924,43 +950,43 @@ namespace ServiceBricks.Xunit
             var dto = new ExampleDto() { StorageKey = "1" };
 
             // Get
-            var respGet = await client.GetAsync(dto.StorageKey);
+            var respGet = await client.GetAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(respGet.Error);
 
             // Create
-            var respCreate = await client.CreateAsync(dto);
+            var respCreate = await client.CreateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(respCreate.Error);
 
             // Create
-            var respCreateAck = await client.CreateAckAsync(dto);
+            var respCreateAck = await client.CreateAckAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(respCreateAck.Error);
 
             // Update
-            var respUpdate = await client.UpdateAsync(dto);
+            var respUpdate = await client.UpdateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(respUpdate.Error);
 
             // UpdateAck
-            var respUpdateAck = await client.UpdateAckAsync(dto);
+            var respUpdateAck = await client.UpdateAckAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(respUpdateAck.Error);
 
             // Delete
-            var respDelete = await client.DeleteAsync(dto.StorageKey);
+            var respDelete = await client.DeleteAsync(dto.StorageKey, TestContext.Current.CancellationToken);
             Assert.True(respDelete.Error);
 
             // Query
-            var respQuery = await client.QueryAsync(new ServiceQueryRequest());
+            var respQuery = await client.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(respQuery.Error);
 
             // Patch
-            var respPatch = await client.PatchAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>());
+            var respPatch = await client.PatchAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>(), TestContext.Current.CancellationToken);
             Assert.True(respPatch.Error);
 
             // PatchAck
-            var respPatchAck = await client.PatchAckAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>());
+            var respPatchAck = await client.PatchAckAsync(dto.StorageKey, new Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<ExampleDto>(), TestContext.Current.CancellationToken);
             Assert.True(respPatchAck.Error);
 
             // Validate
-            var respValidate = await client.ValidateAsync(dto);
+            var respValidate = await client.ValidateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(respValidate.Error);
         }
     }

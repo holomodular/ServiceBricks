@@ -92,13 +92,13 @@ namespace ServiceBricks.Storage.AzureDataTables
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> DeleteAsync(TDomain obj)
+        public virtual async Task<IResponse> DeleteAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
             {
                 TableClient tableClient = new TableClient(ConnectionString, TableName);
-                await tableClient.DeleteEntityAsync(obj.PartitionKey, obj.RowKey);
+                await tableClient.DeleteEntityAsync(obj.PartitionKey, obj.RowKey, cancellationToken: cancellationToken);
             }
             catch (Exception ex)
             {
@@ -137,14 +137,14 @@ namespace ServiceBricks.Storage.AzureDataTables
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> CreateAsync(TDomain obj)
+        public virtual async Task<IResponse> CreateAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             Response resp = new Response();
 
             try
             {
                 TableClient tableClient = new TableClient(ConnectionString, TableName);
-                await tableClient.AddEntityAsync(obj);
+                await tableClient.AddEntityAsync(obj, cancellationToken);
             }
             catch (Exception ex)
             {
@@ -182,13 +182,13 @@ namespace ServiceBricks.Storage.AzureDataTables
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> UpdateAsync(TDomain obj)
+        public virtual async Task<IResponse> UpdateAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
             {
                 TableClient tableClient = new TableClient(ConnectionString, TableName);
-                await tableClient.UpdateEntityAsync(obj, ETag.All);
+                await tableClient.UpdateEntityAsync(obj, ETag.All, cancellationToken: cancellationToken);
             }
             catch (Exception ex)
             {
@@ -234,13 +234,13 @@ namespace ServiceBricks.Storage.AzureDataTables
         /// GetItem domain objects.
         /// </summary>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDomain>> GetAsync(TDomain obj)
+        public virtual async Task<IResponseItem<TDomain>> GetAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var response = new ResponseItem<TDomain>();
             try
             {
                 TableClient tableClient = new TableClient(ConnectionString, TableName);
-                response.Item = await tableClient.GetEntityAsync<TDomain>(obj.PartitionKey, obj.RowKey);
+                response.Item = await tableClient.GetEntityAsync<TDomain>(obj.PartitionKey, obj.RowKey, cancellationToken: cancellationToken);
                 return response;
             }
             catch (Azure.RequestFailedException rfe)
@@ -266,7 +266,7 @@ namespace ServiceBricks.Storage.AzureDataTables
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual IResponseItem<ServiceQueryResponse<TDomain>> Query(ServiceQueryRequest request)
+        public virtual IResponseItem<ServiceQueryResponse<TDomain>> ServiceQuery(ServiceQueryRequest request)
         {
             IResponseItem<ServiceQueryResponse<TDomain>> response = new ResponseItem<ServiceQueryResponse<TDomain>>();
             try
@@ -284,13 +284,13 @@ namespace ServiceBricks.Storage.AzureDataTables
             catch (ServiceQueryException sqe)
             {
                 if (LogServiceQueryErrors)
-                    _logger.LogError(sqe, $"{nameof(Query)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(sqe, $"{nameof(ServiceQuery)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(sqe, LocalizationResource.ERROR_SERVICEQUERY));
             }
             catch (Exception ex)
             {
                 if (LogExceptions)
-                    _logger.LogError(ex, $"{nameof(Query)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(ex, $"{nameof(ServiceQuery)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(ex, LocalizationResource.ERROR_STORAGE));
             }
             return response;
@@ -301,7 +301,7 @@ namespace ServiceBricks.Storage.AzureDataTables
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomain>>> QueryAsync(ServiceQueryRequest request)
+        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomain>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default)
         {
             IResponseItem<ServiceQueryResponse<TDomain>> response = new ResponseItem<ServiceQueryResponse<TDomain>>();
             try
@@ -313,19 +313,19 @@ namespace ServiceBricks.Storage.AzureDataTables
                 }
 
                 var tableClient = new TableClient(ConnectionString, TableName);
-                response.Item = await request.ExecuteAsync<TDomain>(tableClient, ServiceQueryOptions, AzureDataTablesOptions);
+                response.Item = await request.ExecuteAsync<TDomain>(tableClient, ServiceQueryOptions, AzureDataTablesOptions, cancellationToken);
                 return response;
             }
             catch (ServiceQueryException sqe)
             {
                 if (LogServiceQueryErrors)
-                    _logger.LogError(sqe, $"{nameof(QueryAsync)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(sqe, $"{nameof(ServiceQueryAsync)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(sqe, LocalizationResource.ERROR_SERVICEQUERY));
             }
             catch (Exception ex)
             {
                 if (LogExceptions)
-                    _logger.LogError(ex, $"{nameof(QueryAsync)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(ex, $"{nameof(ServiceQueryAsync)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(ex, LocalizationResource.ERROR_STORAGE));
             }
             return response;

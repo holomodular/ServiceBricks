@@ -20,7 +20,7 @@ namespace ServiceBricks.Xunit
 
             //Call Update
             var controller = TestManager.GetController(SystemManager.ServiceProvider);
-            var respUpdate = await controller.UpdateAsync(dto);
+            var respUpdate = await controller.UpdateAsync(dto, TestContext.Current.CancellationToken);
             if (respUpdate is OkObjectResult okResult)
             {
                 Assert.True(okResult.Value != null);
@@ -53,7 +53,7 @@ namespace ServiceBricks.Xunit
 
             //Call Update
             var controller = TestManager.GetController(SystemManager.ServiceProvider);
-            var respUpdate = await controller.UpdateAsync(dto);
+            var respUpdate = await controller.UpdateAsync(dto, TestContext.Current.CancellationToken);
             if (respUpdate is BadRequestObjectResult badResult)
             {
                 Assert.True(badResult.Value != null);

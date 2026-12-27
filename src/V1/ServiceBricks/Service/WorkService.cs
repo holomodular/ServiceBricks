@@ -168,7 +168,7 @@ namespace ServiceBricks
                 .IsEqual(nameof(IDpWorkProcess.IsProcessing), true.ToString())
                 .And()
                 .IsLessThanOrEqual(nameof(IDpWorkProcess.ProcessDate), timeoutDate.ToString("o"));
-            var respQ = await _apiService.QueryAsync(queryBuilder.Build());
+            var respQ = await _apiService.ServiceQueryAsync(queryBuilder.Build());
             if (respQ.Success && respQ.Item.List.Count > 0)
             {
                 foreach (var item in respQ.Item.List)
@@ -252,7 +252,7 @@ namespace ServiceBricks
                     pickupErrors,
                     errorPickupCutoffDate);
                 DateTimeOffset now = DateTimeOffset.UtcNow;
-                var respQuery = await _apiService.QueryAsync(query);
+                var respQuery = await _apiService.ServiceQueryAsync(query);
                 response.CopyFrom(respQuery);
                 if (response.Error || respQuery.Item == null || respQuery.Item.List.Count == 0)
                     return response;

@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.JsonPatch;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.Extensions.Options;
 using ServiceQuery;
 using System.Net;
@@ -15,72 +15,20 @@ namespace ServiceBricks
     public partial class ApiController<TDto> : ApiControllerBase, IApiController<TDto>
         where TDto : class, IDataTransferObject, new()
     {
-        protected readonly IApiService<TDto> _domainObjectService;
+        protected readonly IApiService<TDto> _apiService;
+        protected readonly IBusinessRuleService _businessRuleService;
 
         public ApiController(
-            IApiService<TDto> domainObjectService,
-            IOptions<ApiOptions> apiOptions)
+            IApiService<TDto> apiService,            
+            IOptions<ApiOptions> apiOptions,
+            IBusinessRuleService businessRuleService)
             : base(apiOptions)
         {
-            _domainObjectService = domainObjectService;
+            _apiService = apiService;
+            _businessRuleService = businessRuleService;
         }
 
-        /// <summary>
-        /// Get
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpGet]        
-        [Route("Get/{storageKey}")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Get([FromRoute] string storageKey)
-        {
-            if(_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Get(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Get
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpGet]        
-        [Route("Get")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult GetFromQuery([FromQuery] string storageKey)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Get(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
-        }
-
+        
         /// <summary>
         /// Get
         /// </summary>
@@ -88,22 +36,29 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpGet]        
         [Route("{storageKey}")]
-        [Route("GetAsync/{storageKey}")]
+        [Route("Get/{storageKey}")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> GetAsync(
             [FromRoute] string storageKey,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.GetAsync(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerGetEvent<TDto> controllerEvent = new ControllerGetEvent<TDto>(storageKey);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.GetAsync(storageKey, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(resp.Item);
         }
 
         /// <summary>
@@ -113,53 +68,32 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpGet]
         [Route("")]
-        [Route("GetAsync")]
+        [Route("Get")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> GetFromQueryAsync(
             [FromQuery] string storageKey,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.GetAsync(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerGetEvent<TDto> controllerEvent = new ControllerGetEvent<TDto>(storageKey);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.GetAsync(storageKey, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+            
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(resp.Item);           
         }
 
-        /// <summary>
-        /// Update
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPut]        
-        [Route("Update")]
-        [Consumes("application/json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Update([FromBody] TDto dto)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Update(dto);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
-        }
-
+        
         /// <summary>
         /// Update
         /// </summary>
@@ -167,7 +101,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPut]
         [Route("")]
-        [Route("UpdateAsync")]
+        [Route("Update")]
         [Consumes("application/json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -175,16 +109,24 @@ namespace ServiceBricks
             [FromBody] TDto dto,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.UpdateAsync(dto);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerUpdateEvent<TDto> controllerEvent = new ControllerUpdateEvent<TDto>(dto);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.UpdateAsync(dto, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return resposse
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(resp.Item);
         }
+       
 
         /// <summary>
         /// Update
@@ -196,83 +138,29 @@ namespace ServiceBricks
         [Consumes("application/json")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult UpdateAck([FromBody] TDto dto)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.UpdateAck(dto);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Update
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPut]
-        [Route("UpdateAckAsync")]
-        [Consumes("application/json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> UpdateAckAsync(
             [FromBody] TDto dto,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.UpdateAckAsync(dto);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
+            // Process controller event
+            ControllerUpdateEvent<TDto> controllerEvent = new ControllerUpdateEvent<TDto>(dto);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
 
-        /// <summary>
-        /// Create
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]        
-        [Route("Create")]
-        [Consumes("application/json")]
-        [ProducesResponseType((int)HttpStatusCode.Created)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Create([FromBody] TDto dto)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Create(dto);
+            // Call API
+            var resp = await _apiService.UpdateAckAsync(dto, cancellationToken);
             if (resp.Error)
                 return GetErrorResponse(resp);
 
-            if (Response != null && resp.Item != null && !string.IsNullOrWhiteSpace(resp.Item.StorageKey))
-            {
-                var encodedKey = Uri.EscapeDataString(resp.Item.StorageKey);                
-                Response.Headers.Location = $"Get?storageKey={encodedKey}";
-            }            
+            // Return response
             if (UseModernResponse())
-                return StatusCode((int)HttpStatusCode.Created, resp);
+                return Ok(resp);
             else
-                return StatusCode((int)HttpStatusCode.Created, resp.Item);            
+                return Ok(true);
         }
 
+      
         /// <summary>
         /// Create
         /// </summary>
@@ -280,7 +168,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPost]
         [Route("")]
-        [Route("CreateAsync")]
+        [Route("Create")]
         [Consumes("application/json")]
         [ProducesResponseType((int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -288,20 +176,30 @@ namespace ServiceBricks
             [FromBody] TDto dto,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.CreateAsync(dto);
+            // Process controller event
+            ControllerCreateEvent<TDto> controllerEvent = new ControllerCreateEvent<TDto>(dto);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.CreateAsync(dto, cancellationToken);
             if (resp.Error)
                 return GetErrorResponse(resp);
 
             if (Response != null && resp.Item != null && !string.IsNullOrWhiteSpace(resp.Item.StorageKey))
             {
                 var encodedKey = Uri.EscapeDataString(resp.Item.StorageKey);
-                Response.Headers.Location = $"GetAsync?storageKey={encodedKey}";
+                Response.Headers.Location = $"Get?storageKey={encodedKey}";
             }
+
+            // Return response
             if (UseModernResponse())
                 return StatusCode((int)HttpStatusCode.Created, resp);
             else
                 return StatusCode((int)HttpStatusCode.Created, resp.Item);            
         }
+        
 
         /// <summary>
         /// Create
@@ -313,15 +211,18 @@ namespace ServiceBricks
         [Consumes("application/json")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult CreateAck([FromBody] TDto dto)
+        public virtual async Task<ActionResult> CreateAckAsync(
+            [FromBody] TDto dto,
+            CancellationToken cancellationToken = default)
         {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Create(dto);
+            // Process controller event
+            ControllerCreateEvent<TDto> controllerEvent = new ControllerCreateEvent<TDto>(dto);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.CreateAsync(dto, cancellationToken);
             if (resp.Error)
                 return GetErrorResponse(resp);
 
@@ -331,36 +232,7 @@ namespace ServiceBricks
                 Response.Headers.Location = $"Get?storageKey={encodedKey}";
             }
 
-            if (UseModernResponse())
-                return StatusCode((int)HttpStatusCode.Created, resp);
-            else
-                return StatusCode((int)HttpStatusCode.Created, true);            
-        }
-
-        /// <summary>
-        /// Create
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("CreateAckAsync")]
-        [Consumes("application/json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.Created)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual async Task<ActionResult> CreateAckAsync(
-            [FromBody] TDto dto,
-            CancellationToken cancellationToken = default)
-        {
-            var resp = await _domainObjectService.CreateAsync(dto);
-            if (resp.Error)
-                return GetErrorResponse(resp);
-
-            if (Response != null && resp.Item != null && !string.IsNullOrEmpty(resp.Item.StorageKey))
-            {
-                var encodedKey = Uri.EscapeDataString(resp.Item.StorageKey);
-                Response.Headers.Location = $"GetAsync?storageKey={encodedKey}";
-            }
-
+            // Return response
             if (UseModernResponse())
                 return StatusCode((int)HttpStatusCode.Created, resp);
             else
@@ -375,79 +247,30 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <returns></returns>
         [HttpDelete]        
-        [Route("Delete/{storageKey}")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Delete([FromRoute] string storageKey)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Delete(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Delete
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpDelete]        
-        [Route("Delete")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult DeleteFromQuery([FromQuery] string storageKey)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Delete(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Delete
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <returns></returns>
-        [HttpDelete]        
         [Route("{storageKey}")]
-        [Route("DeleteAsync/{storageKey}")]
+        [Route("Delete/{storageKey}")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> DeleteAsync(
             [FromRoute] string storageKey,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.DeleteAsync(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerDeleteEvent<TDto> controllerEvent = new ControllerDeleteEvent<TDto>(storageKey);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.DeleteAsync(storageKey, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(true);
         }
 
         /// <summary>
@@ -457,142 +280,64 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpDelete]
         [Route("")]
-        [Route("DeleteAsync")]
+        [Route("Delete")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> DeleteFromQueryAsync(
             [FromQuery] string storageKey,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.DeleteAsync(storageKey);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerDeleteEvent<TDto> controllerEvent = new ControllerDeleteEvent<TDto>(storageKey);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.DeleteAsync(storageKey, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(true);
         }
 
+
         /// <summary>
-        /// Query
+        /// ServiceQuery
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("Query")]
+        [Route("ServiceQuery")]
         [Consumes("application/json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Query([FromBody] ServiceQueryRequest request)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Query(request);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Query
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("QueryAsync")]
-        [Consumes("application/json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual async Task<ActionResult> QueryAsync(
+        public virtual async Task<ActionResult> ServiceQueryAsync(
             [FromBody] ServiceQueryRequest request,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.QueryAsync(request);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerQueryEvent<TDto> controllerEvent = new ControllerQueryEvent<TDto>(request);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.ServiceQueryAsync(request, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return respone
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(resp.Item);
         }
 
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]        
-        [Route("Patch/{storageKey}")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Patch(
-            [FromRoute] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Patch(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]        
-        [Route("Patch")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType((int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult PatchFromQuery(
-            [FromQuery] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Patch(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
-        }
 
 
         /// <summary>
@@ -603,7 +348,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPatch]        
         [Route("{storageKey}")]
-        [Route("PatchAsync/{storageKey}")]
+        [Route("Patch/{storageKey}")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -612,15 +357,22 @@ namespace ServiceBricks
             [FromBody] JsonPatchDocument<TDto> patchDocument,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.PatchAsync(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerPatchEvent<TDto> controllerEvent = new ControllerPatchEvent<TDto>(storageKey, patchDocument);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.PatchAsync(storageKey, patchDocument, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(resp.Item);
         }
 
         /// <summary>
@@ -631,7 +383,7 @@ namespace ServiceBricks
         /// <returns></returns>
         [HttpPatch]
         [Route("")]
-        [Route("PatchAsync")]
+        [Route("Patch")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType((int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
@@ -640,15 +392,22 @@ namespace ServiceBricks
             [FromBody] JsonPatchDocument<TDto> patchDocument,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.PatchAsync(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(resp.Item);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerPatchEvent<TDto> controllerEvent = new ControllerPatchEvent<TDto>(storageKey, patchDocument);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.PatchAsync(storageKey, patchDocument, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(resp.Item);            
         }
 
 
@@ -658,30 +417,32 @@ namespace ServiceBricks
         /// <param name="storageKey"></param>
         /// <param name="patchDocument"></param>
         /// <returns></returns>
-        [HttpPatch]        
+        [HttpPatch]
         [Route("PatchAck/{storageKey}")]
         [Consumes("application/json-patch+json")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult PatchAck(
+        public virtual async Task<ActionResult> PatchAckAsync(
             [FromRoute] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
+            [FromBody] JsonPatchDocument<TDto> patchDocument,
+            CancellationToken cancellationToken = default)
         {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.PatchAck(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
+            // Process controller event
+            ControllerPatchEvent<TDto> controllerEvent = new ControllerPatchEvent<TDto>(storageKey, patchDocument);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.PatchAckAsync(storageKey, patchDocument, cancellationToken);
+            if (resp.Error)
+                return GetErrorResponse(resp);
+
+            // Return response
+            if (UseModernResponse())
+                return Ok(resp);
+            else
+                return Ok(true);
         }
 
         /// <summary>
@@ -695,107 +456,27 @@ namespace ServiceBricks
         [Consumes("application/json-patch+json")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult PatchAckFromQuery(
-            [FromQuery] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.PatchAck(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
-
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]
-        [Route("PatchAckAsync/{storageKey}")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual async Task<ActionResult> PatchAckAsync(
-            [FromRoute] string storageKey,
-            [FromBody] JsonPatchDocument<TDto> patchDocument,
-            CancellationToken cancellationToken = default)
-        {
-            var resp = await _domainObjectService.PatchAckAsync(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
-
-        /// <summary>
-        /// Patch
-        /// </summary>
-        /// <param name="storageKey"></param>
-        /// <param name="patchDocument"></param>
-        /// <returns></returns>
-        [HttpPatch]
-        [Route("PatchAckAsync")]
-        [Consumes("application/json-patch+json")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> PatchAckFromQueryAsync(
             [FromQuery] string storageKey,
             [FromBody] JsonPatchDocument<TDto> patchDocument,
             CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.PatchAckAsync(storageKey, patchDocument);
-            if (resp.Success)
-            {
-                if (UseModernResponse())
-                    return Ok(resp);
-                else
-                    return Ok(true);
-            }
-            return GetErrorResponse(resp);
-        }
+            // Process controller event
+            ControllerPatchEvent<TDto> controllerEvent = new ControllerPatchEvent<TDto>(storageKey, patchDocument);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
 
-        /// <summary>
-        /// Validate
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]        
-        [Route("Validate")]
-        [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public virtual ActionResult Validate([FromBody] TDto dto)
-        {
-            if (_apiOptions.DisableSyncMethods)
-            {
-                var respErr = new Response();
-                respErr.AddMessage(ResponseMessage.CreateError(LocalizationResource.ERROR_API_SYNC_DISABLED));
-                return GetErrorResponse(respErr);
-            }
-            var resp = _domainObjectService.Validate(dto);
+            // Call API
+            var resp = await _apiService.PatchAckAsync(storageKey, patchDocument, cancellationToken);
             if (resp.Error)
                 return GetErrorResponse(resp);
-            
+
+            // Return response
             if (UseModernResponse())
-                return StatusCode((int)HttpStatusCode.OK, resp);
+                return Ok(resp);
             else
-                return StatusCode((int)HttpStatusCode.OK, true);
+                return Ok(true);            
         }
 
         /// <summary>
@@ -804,15 +485,23 @@ namespace ServiceBricks
         /// <param name="dto"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("ValidateAsync")]
+        [Route("Validate")]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ProblemDetails), (int)HttpStatusCode.BadRequest)]
         public virtual async Task<ActionResult> ValidateAsync([FromBody] TDto dto, CancellationToken cancellationToken = default)
         {
-            var resp = await _domainObjectService.ValidateAsync(dto);
+            // Process controller event
+            ControllerValidateEvent<TDto> controllerEvent = new ControllerValidateEvent<TDto>(dto);
+            var respRule = await _businessRuleService.ExecuteEventAsync(controllerEvent, cancellationToken);
+            if (respRule.Error)
+                return GetErrorResponse(respRule);
+
+            // Call API
+            var resp = await _apiService.ValidateAsync(dto, cancellationToken);
             if (resp.Error)
                 return GetErrorResponse(resp);
 
+            // Return response
             if (UseModernResponse())
                 return StatusCode((int)HttpStatusCode.OK, resp);
             else

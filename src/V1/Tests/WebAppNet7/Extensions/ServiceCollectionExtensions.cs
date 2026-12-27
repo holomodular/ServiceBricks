@@ -11,7 +11,7 @@ namespace WebApp.Extensions
         {
             services.AddControllers().AddNewtonsoftJson();
             services.AddRazorPages();
-            services.AddControllersWithViews().AddRazorRuntimeCompilation();
+            services.AddControllersWithViews();
             services.AddCors();
 
             // Add Authorization

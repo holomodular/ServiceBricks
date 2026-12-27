@@ -107,7 +107,7 @@ namespace ServiceBricks.Storage.MongoDb
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> DeleteAsync(TDomain obj)
+        public virtual async Task<IResponse> DeleteAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
@@ -116,7 +116,7 @@ namespace ServiceBricks.Storage.MongoDb
                 var db = client.GetDatabase(DatabaseName, MongoDatabaseSettings);
                 var collection = db.GetCollection<TDomain>(CollectionName, MongoCollectionSettings);
                 var exp = obj.DomainGetItemFilter(obj);
-                await collection.DeleteOneAsync(exp);
+                await collection.DeleteOneAsync(exp, cancellationToken);
             }
             catch (Exception ex)
             {
@@ -156,7 +156,7 @@ namespace ServiceBricks.Storage.MongoDb
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> CreateAsync(TDomain obj)
+        public virtual async Task<IResponse> CreateAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             Response resp = new Response();
             try
@@ -164,7 +164,7 @@ namespace ServiceBricks.Storage.MongoDb
                 MongoClient client = new MongoClient(ConnectionString);
                 var db = client.GetDatabase(DatabaseName, MongoDatabaseSettings);
                 var collection = db.GetCollection<TDomain>(CollectionName, MongoCollectionSettings);
-                await collection.InsertOneAsync(obj);
+                await collection.InsertOneAsync(obj, cancellationToken: cancellationToken);
             }
             catch (Exception ex)
             {
@@ -205,7 +205,7 @@ namespace ServiceBricks.Storage.MongoDb
         /// </summary>
         /// <param name="obj"></param>
         /// <returns></returns>
-        public virtual async Task<IResponse> UpdateAsync(TDomain obj)
+        public virtual async Task<IResponse> UpdateAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var resp = new Response();
             try
@@ -214,7 +214,7 @@ namespace ServiceBricks.Storage.MongoDb
                 var db = client.GetDatabase(DatabaseName, MongoDatabaseSettings);
                 var collection = db.GetCollection<TDomain>(CollectionName, MongoCollectionSettings);
                 var filter = obj.DomainGetItemFilter(obj);
-                await collection.ReplaceOneAsync(filter, obj);
+                await collection.ReplaceOneAsync(filter, obj, cancellationToken: cancellationToken);
             }
             catch (Exception ex)
             {
@@ -255,7 +255,7 @@ namespace ServiceBricks.Storage.MongoDb
         /// GetItem domain objects.
         /// </summary>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<TDomain>> GetAsync(TDomain obj)
+        public virtual async Task<IResponseItem<TDomain>> GetAsync(TDomain obj, CancellationToken cancellationToken = default)
         {
             var response = new ResponseItem<TDomain>();
             try
@@ -264,8 +264,8 @@ namespace ServiceBricks.Storage.MongoDb
                 var db = client.GetDatabase(DatabaseName, MongoDatabaseSettings);
                 var collection = db.GetCollection<TDomain>(CollectionName, MongoCollectionSettings);
                 var filter = obj.DomainGetItemFilter(obj);
-                var query = await collection.FindAsync(filter);
-                response.Item = await query.FirstOrDefaultAsync();
+                var query = await collection.FindAsync(filter, cancellationToken: cancellationToken);
+                response.Item = await query.FirstOrDefaultAsync(cancellationToken);
                 return response;
             }
             catch (Exception ex)
@@ -282,7 +282,7 @@ namespace ServiceBricks.Storage.MongoDb
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual IResponseItem<ServiceQueryResponse<TDomain>> Query(ServiceQueryRequest request)
+        public virtual IResponseItem<ServiceQueryResponse<TDomain>> ServiceQuery(ServiceQueryRequest request)
         {
             IResponseItem<ServiceQueryResponse<TDomain>> response = new ResponseItem<ServiceQueryResponse<TDomain>>();
             try
@@ -302,13 +302,13 @@ namespace ServiceBricks.Storage.MongoDb
             catch (ServiceQueryException sqe)
             {
                 if (LogServiceQueryErrors)
-                    _logger.LogError(sqe, $"{nameof(Query)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(sqe, $"{nameof(ServiceQuery)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(sqe, LocalizationResource.ERROR_SERVICEQUERY));
             }
             catch (Exception ex)
             {
                 if (LogExceptions)
-                    _logger.LogError(ex, $"{nameof(Query)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(ex, $"{nameof(ServiceQuery)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(ex, LocalizationResource.ERROR_STORAGE));
             }
             return response;
@@ -319,7 +319,7 @@ namespace ServiceBricks.Storage.MongoDb
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomain>>> QueryAsync(ServiceQueryRequest request)
+        public virtual async Task<IResponseItem<ServiceQueryResponse<TDomain>>> ServiceQueryAsync(ServiceQueryRequest request, CancellationToken cancellationToken = default)
         {
             IResponseItem<ServiceQueryResponse<TDomain>> response = new ResponseItem<ServiceQueryResponse<TDomain>>();
             try
@@ -333,19 +333,19 @@ namespace ServiceBricks.Storage.MongoDb
                 var db = client.GetDatabase(DatabaseName, MongoDatabaseSettings);
                 var collection = db.GetCollection<TDomain>(CollectionName, MongoCollectionSettings);
                 var queryable = collection.AsQueryable();
-                response.Item = await request.MongoDbExecuteAsync(queryable, ServiceQueryOptions);
+                response.Item = await request.MongoDbExecuteAsync(queryable, ServiceQueryOptions, cancellationToken);
                 return response;
             }
             catch (ServiceQueryException sqe)
             {
                 if (LogServiceQueryErrors)
-                    _logger.LogError(sqe, $"{nameof(QueryAsync)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(sqe, $"{nameof(ServiceQueryAsync)} {sqe.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(sqe, LocalizationResource.ERROR_SERVICEQUERY));
             }
             catch (Exception ex)
             {
                 if (LogExceptions)
-                    _logger.LogError(ex, $"{nameof(QueryAsync)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
+                    _logger.LogError(ex, $"{nameof(ServiceQueryAsync)} {ex.Message} {JsonSerializer.Instance.SerializeObject(request)}");
                 response.AddMessage(ResponseMessage.CreateError(ex, LocalizationResource.ERROR_STORAGE));
             }
             return response;
