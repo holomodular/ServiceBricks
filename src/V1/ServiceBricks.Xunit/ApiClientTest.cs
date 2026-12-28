@@ -25,6 +25,10 @@ namespace ServiceBricks.Xunit
             await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
+        public virtual async Task StopTestAsync()
+        {
+        }
+
         #region Async
 
         [Fact]
@@ -41,6 +45,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respCreate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         // LEAVE THIS PUBLIC
@@ -91,6 +98,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -105,6 +115,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -134,6 +147,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             await DeleteBaseAsync(mindto);
             await DeleteBaseAsync(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -151,13 +167,13 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respCreateAck.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task<TDto> CreateAckBaseAsync(TDto model)
         {
-            // Always call to start testing
-            await StartTestAsync();
-
             int existingCount = 0;
             List<TDto> existingList = new List<TDto>();
             //Call GetAll
@@ -225,6 +241,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -239,6 +258,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -272,6 +294,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -304,6 +329,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -319,6 +347,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respGetItem.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -334,6 +365,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respGetItem.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -354,6 +388,9 @@ namespace ServiceBricks.Xunit
             respGetItem = await client.GetAsync(null, TestContext.Current.CancellationToken);
 
             Assert.True(respGetItem.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -445,6 +482,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             await DeleteBaseAsync(mindto);
             await DeleteBaseAsync(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -460,6 +500,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respUpdate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateNoChangeBaseAsync(TDto model)
@@ -488,6 +531,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -504,6 +550,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateBaseAsync(TDto model)
@@ -535,6 +584,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -549,6 +601,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -565,6 +620,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respUpdateAck.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateAckNoChangeBaseAsync(TDto model)
@@ -591,6 +649,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -607,6 +668,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateAckBaseAsync(TDto model)
@@ -641,6 +705,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -655,6 +722,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -684,6 +754,9 @@ namespace ServiceBricks.Xunit
             var dto = await CreateBaseAsync(model);
 
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -696,6 +769,9 @@ namespace ServiceBricks.Xunit
             var dto = await CreateBaseAsync(model);
 
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -744,6 +820,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -770,6 +849,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -786,6 +868,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respPatch.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task PatchNoChangeBaseAsync(TDto model)
@@ -813,6 +898,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -829,6 +917,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task PatchBaseAsync(TDto model)
@@ -864,6 +955,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -878,6 +972,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -894,6 +991,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respPatchAck.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task PatchAckNoChangeBaseAsync(TDto model)
@@ -919,6 +1019,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -935,6 +1038,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task PatchAckBaseAsync(TDto model)
@@ -969,6 +1075,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -983,6 +1092,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1000,6 +1112,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respValidate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task ValidateBaseAsync(TDto model)
@@ -1021,7 +1136,10 @@ namespace ServiceBricks.Xunit
             var model = TestManager.GetMinimumDataObject();
 
             await ValidateBaseAsync(model);
-            
+
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -1033,6 +1151,9 @@ namespace ServiceBricks.Xunit
             var model = TestManager.GetMaximumDataObject();
 
             await ValidateBaseAsync(model);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1055,6 +1176,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respCreate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         // LEAVE THIS PUBLIC
@@ -1105,6 +1229,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1119,6 +1246,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1148,6 +1278,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DeleteBase(mindto);
             DeleteBase(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1165,6 +1298,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respCreateAck.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual TDto CreateAckBase(TDto model)
@@ -1236,6 +1372,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1250,6 +1389,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1283,6 +1425,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1315,6 +1460,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1330,6 +1478,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respGetItem.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1345,6 +1496,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respGetItem.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1365,6 +1519,9 @@ namespace ServiceBricks.Xunit
             respGetItem = client.Get(null);
 
             Assert.True(respGetItem.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1456,6 +1613,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DeleteBase(mindto);
             DeleteBase(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1471,6 +1631,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respUpdate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void UpdateNoChangeBase(TDto model)
@@ -1499,6 +1662,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1515,6 +1681,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void UpdateBase(TDto model)
@@ -1546,6 +1715,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1560,6 +1732,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1576,6 +1751,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respUpdateAck.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void UpdateAckNoChangeBase(TDto model)
@@ -1602,6 +1780,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1618,6 +1799,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void UpdateAckBase(TDto model)
@@ -1647,6 +1831,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1661,6 +1848,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1690,6 +1880,9 @@ namespace ServiceBricks.Xunit
             var dto = CreateBase(model);
 
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1702,6 +1895,9 @@ namespace ServiceBricks.Xunit
             var dto = CreateBase(model);
 
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1750,6 +1946,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1776,6 +1975,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1791,6 +1993,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respPatch.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void PatchNoChangeBase(TDto model)
@@ -1817,6 +2022,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1833,6 +2041,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void PatchBase(TDto model)
@@ -1868,6 +2079,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1882,6 +2096,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1898,6 +2115,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respPatchAck.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void PatchAckNoChangeBase(TDto model)
@@ -1923,6 +2143,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1939,6 +2162,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void PatchAckBase(TDto model)
@@ -1973,6 +2199,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1987,6 +2216,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DeleteBase(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2003,6 +2235,9 @@ namespace ServiceBricks.Xunit
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
             Assert.True(respValidate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual void ValidateBase(TDto model)
@@ -2025,6 +2260,9 @@ namespace ServiceBricks.Xunit
             var model = TestManager.GetMinimumDataObject();
 
             ValidateBase(model);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2036,6 +2274,9 @@ namespace ServiceBricks.Xunit
             var model = TestManager.GetMaximumDataObject();
 
             ValidateBase(model);
+
+            // Always call to stop testing
+            await StopTestAsync();
 
         }
 

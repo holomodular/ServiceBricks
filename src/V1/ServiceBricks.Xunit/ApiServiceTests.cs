@@ -26,6 +26,12 @@ namespace ServiceBricks.Xunit
             await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StopTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {
+        }
+
         public class ApiStartup : ServiceBricks.Startup
         {
             public ApiStartup(IConfiguration configuration) : base(configuration)
@@ -249,7 +255,9 @@ namespace ServiceBricks.Xunit
             Assert.True(!storageRepository.QueryCalled);
             apiservice.ServiceQuery(new ServiceQueryRequest());
             Assert.True(storageRepository.QueryCalled);
-            
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -309,6 +317,9 @@ namespace ServiceBricks.Xunit
             Assert.True(!storageRepository.QueryAsyncCalled);
             await apiservice.ServiceQueryAsync(new ServiceQueryRequest(), TestContext.Current.CancellationToken);
             Assert.True(storageRepository.QueryAsyncCalled);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
     }
 }

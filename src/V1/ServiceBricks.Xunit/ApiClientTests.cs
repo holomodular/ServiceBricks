@@ -26,6 +26,12 @@ namespace ServiceBricks.Xunit
             await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StopTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {            
+        }
+
         public class ExampleApiClient : ApiClient<ExampleDto>
         {
             public ExampleApiClient(
@@ -504,7 +510,9 @@ namespace ServiceBricks.Xunit
             Assert.True(handler.ValidateCalled);
             Assert.True(!handler.GetAccessTokenCalled);
             handler.ValidateCalled = false;
-           
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -611,6 +619,9 @@ namespace ServiceBricks.Xunit
             Assert.True(handler.ValidateAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled);
             handler.ValidateAsyncCalled = false;
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -739,7 +750,9 @@ namespace ServiceBricks.Xunit
             handler.ValidateCalled = false;
             handler.GetAccessTokenCalled = false;
             handler.SendCalled = false;
-           
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -856,6 +869,9 @@ namespace ServiceBricks.Xunit
             Assert.True(handler.ValidateAsyncCalled);
             Assert.True(!handler.GetAccessTokenAsyncCalled); // Cached
             handler.ValidateAsyncCalled = false;
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -921,7 +937,9 @@ namespace ServiceBricks.Xunit
             // Validate
             var respValidate = client.Validate(dto);
             Assert.True(respValidate.Error);
-           
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -986,6 +1004,9 @@ namespace ServiceBricks.Xunit
             // Validate
             var respValidate = await client.ValidateAsync(dto, TestContext.Current.CancellationToken);
             Assert.True(respValidate.Error);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
     }
 }

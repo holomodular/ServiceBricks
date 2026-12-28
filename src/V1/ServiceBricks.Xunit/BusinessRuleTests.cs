@@ -25,6 +25,12 @@ namespace ServiceBricks.Xunit
             await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StopTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {
+        }
+
         private class SuccessBusinessRule : BusinessRule
         {
             public override IResponse ExecuteRule(IBusinessRuleContext context)
@@ -107,7 +113,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
-            
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -132,6 +140,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -152,6 +162,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -169,6 +181,8 @@ namespace ServiceBricks.Xunit
             var list = registry.GetKeys();
             Assert.True(list.Count == currentCount, string.Join(",", list.Select(x => x.FullName)));
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -186,6 +200,8 @@ namespace ServiceBricks.Xunit
             var list = registry.GetKeys();
             Assert.True(list.Count == currentCount);
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -209,6 +225,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -230,6 +249,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -250,6 +272,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -270,6 +295,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -290,6 +318,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -311,6 +342,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -331,6 +364,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -353,6 +389,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -374,6 +413,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -398,6 +440,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -421,6 +466,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -444,6 +492,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -466,6 +516,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             registry.UnRegister(typeof(ExampleDto));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -504,6 +557,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             ApiConcurrencyByStringRule<ExampleDomain, ExampleDto>.UnRegister(registry, nameof(ExampleDomain.Name));
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -541,6 +596,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByStringRule<ExampleDomain, ExampleDto>.UnRegister(registry, nameof(ExampleDomain.Name));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -578,6 +636,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByStringRule<ExampleDomain, ExampleDto>.UnRegister(registry, nameof(ExampleDomain.Name));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -615,6 +676,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByStringRule<ExampleDomain, ExampleDto>.UnRegister(registry, nameof(ExampleDomain.Name));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -652,6 +716,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByUpdateDateRule<ExampleDomain, ExampleDto>.UnRegister(registry);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -689,6 +756,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByUpdateDateRule<ExampleDomain, ExampleDto>.UnRegister(registry);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -728,6 +798,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             ApiConcurrencyByUpdateDateRule<ExampleDomain, ExampleDto>.UnRegister(registry);
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -766,6 +838,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             ApiConcurrencyByUpdateDateRule<ExampleDomain, ExampleDto>.UnRegister(registry);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public sealed class ExampleCreatedBroadcastRule : BusinessRule
@@ -953,7 +1028,9 @@ namespace ServiceBricks.Xunit
             ApiCreatedBroadcastRule<ExampleDomain, ExampleDto>.UnRegister(registry);
             ExampleCreatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleCreatedBroadcastRule.WasExecuted = false;
-           
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1004,6 +1081,9 @@ namespace ServiceBricks.Xunit
             ApiCreatedBroadcastRule<ExampleDomain, ExampleDto>.UnRegister(registry);
             ExampleCreatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleCreatedBroadcastRule.WasExecuted = false;
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1055,6 +1135,8 @@ namespace ServiceBricks.Xunit
             ExampleUpdatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleUpdatedBroadcastRule.WasExecuted = false;
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1105,6 +1187,9 @@ namespace ServiceBricks.Xunit
             ApiUpdatedBroadcastRule<ExampleDomain, ExampleDto>.UnRegister(registry);
             ExampleUpdatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleUpdatedBroadcastRule.WasExecuted = false;
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1156,6 +1241,8 @@ namespace ServiceBricks.Xunit
             ExampleDeletedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleDeletedBroadcastRule.WasExecuted = false;
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1206,6 +1293,9 @@ namespace ServiceBricks.Xunit
             ApiDeletedBroadcastRule<ExampleDomain, ExampleDto>.UnRegister(registry);
             ExampleDeletedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleDeletedBroadcastRule.WasExecuted = false;
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1253,6 +1343,9 @@ namespace ServiceBricks.Xunit
             ApiCreatedBroadcastRule<ExampleDomain, ExampleDto>.UnRegister(registry);
             ExampleCreatedBroadcastRule.UnRegisterServiceBus(servicebus);
             ExampleCreatedBroadcastRule.WasExecuted = false;
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1307,6 +1400,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainCreateDateRule<ExampleDomain>.UnRegister(registry);
 
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -1360,6 +1456,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DomainCreateDateRule<ExampleDomain>.UnRegister(registry);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1419,6 +1518,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainCreateUpdateDateRule<ExampleDomain>.UnRegister(registry);
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1477,6 +1578,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DomainCreateUpdateDateRule<ExampleDomain>.UnRegister(registry);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1532,6 +1636,8 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainUpdateDateRule<ExampleDomain>.UnRegister(registry);
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1586,6 +1692,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DomainUpdateDateRule<ExampleDomain>.UnRegister(registry);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1687,6 +1796,9 @@ namespace ServiceBricks.Xunit
                 nameof(ExampleDomain.SimpleDate),
                 nameof(ExampleDomain.SimpleNullableDate),
                 nameof(ExampleDomain.SimpleNullableDateNotSet));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1760,6 +1872,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DomainDateTimeOffsetRule<ExampleDomain>.UnRegister(registry, nameof(ExampleDomain.ExampleDate));
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1810,6 +1925,9 @@ namespace ServiceBricks.Xunit
             DomainDateTimeOffsetRule<ExampleDomain>.UnRegister(registry,
                 "UnknownPropertyName");
 
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1859,6 +1977,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainDateTimeOffsetRule<ExampleDomain>.UnRegister(registry,
                 "UnknownPropertyName");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1902,6 +2023,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             DomainQueryPropertyRenameRule<ExampleDomain>.UnRegister(registry, "TestName", "NewName");
 
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -1944,6 +2068,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             DomainQueryPropertyRenameRule<ExampleDomain>.UnRegister(registry, "TestName", "NewName");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1962,6 +2089,9 @@ namespace ServiceBricks.Xunit
 
             // Assert
             Assert.True(response.Success);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1980,6 +2110,9 @@ namespace ServiceBricks.Xunit
 
             // Assert
             Assert.True(response.Success);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1998,6 +2131,9 @@ namespace ServiceBricks.Xunit
 
             // Assert
             Assert.True(response.Success);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2016,6 +2152,9 @@ namespace ServiceBricks.Xunit
 
             // Assert
             Assert.True(response.Success);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2049,6 +2188,9 @@ namespace ServiceBricks.Xunit
             // Assert
             Assert.True(response.Success);
             Assert.True(TestModule.Instance.Started);
+
+            // Always call to stop testing
+            await StopTestAsync();
 
         }
     }

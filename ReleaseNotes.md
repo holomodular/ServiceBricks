@@ -1,3 +1,6 @@
+# 1.5.0-c
+- Fixes for Xunit tests
+
 # 1.5.0-b
 - Fixes for Xunit tests
 

@@ -25,6 +25,12 @@ namespace ServiceBricks.Xunit
             await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
+#pragma warning disable xUnit1013 // Public method should be marked as test
+        public virtual async Task StopTestAsync()
+#pragma warning restore xUnit1013 // Public method should be marked as test
+        {
+        }
+
         public class TestHttpContextAccessor : IHttpContextAccessor
         {
             public TestHttpContextAccessor()
@@ -67,6 +73,9 @@ namespace ServiceBricks.Xunit
             }
 
             Assert.True(exception != null);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -101,6 +110,9 @@ namespace ServiceBricks.Xunit
             }
 
             Assert.True(exception != null);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -135,6 +147,9 @@ namespace ServiceBricks.Xunit
             }
 
             Assert.True(exception == null);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -169,6 +184,9 @@ namespace ServiceBricks.Xunit
             }
 
             Assert.True(exception == null);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
     }
 }

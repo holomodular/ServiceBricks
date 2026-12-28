@@ -29,6 +29,11 @@ namespace ServiceBricks.Xunit
             await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
+        public virtual async Task StopTestAsync()
+        {
+        }
+
+
         #region Async
 
         [Fact]
@@ -52,6 +57,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -78,6 +86,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         // LEAVE THIS PUBLIC
@@ -245,6 +256,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -259,6 +273,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -273,6 +290,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -287,6 +307,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -336,6 +359,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             await DeleteBaseAsync(mindto);
             await DeleteBaseAsync(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -385,6 +411,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             await DeleteBaseAsync(mindto);
             await DeleteBaseAsync(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -408,6 +437,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -435,6 +467,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task<TDto> CreateAckBaseAsync(TDto model)
@@ -587,6 +622,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -601,6 +639,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -615,6 +656,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -629,6 +673,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
        
@@ -684,6 +731,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -736,6 +786,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -787,6 +840,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -839,6 +895,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -860,6 +919,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -881,6 +943,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -913,6 +978,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -950,6 +1018,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1085,6 +1156,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             await DeleteBaseAsync(mindto);
             await DeleteBaseAsync(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1221,6 +1295,9 @@ namespace ServiceBricks.Xunit
             // Cleanup
             await DeleteBaseReturnResponseAsync(mindto);
             await DeleteBaseReturnResponseAsync(maxdto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1243,6 +1320,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1265,6 +1345,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateNoChangeBaseAsync(TDto model)
@@ -1321,6 +1404,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1337,6 +1423,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1353,6 +1442,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1369,6 +1461,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateBaseAsync(TDto model)
@@ -1433,6 +1528,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1447,6 +1545,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1461,6 +1562,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1475,6 +1579,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1498,6 +1605,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1520,6 +1630,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateAckNoChangeBaseAsync(TDto model)
@@ -1575,6 +1688,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1591,6 +1707,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1607,6 +1726,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1623,6 +1745,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task UpdateAckBaseAsync(TDto model)
@@ -1685,6 +1810,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1699,6 +1827,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1713,6 +1844,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1727,6 +1861,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -1803,6 +1940,9 @@ namespace ServiceBricks.Xunit
             var dto = await CreateBaseAsync(model);
 
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1815,6 +1955,9 @@ namespace ServiceBricks.Xunit
             var dto = await CreateBaseReturnResponseAsync(model);
 
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1827,6 +1970,9 @@ namespace ServiceBricks.Xunit
             var dto = await CreateBaseAsync(model);
 
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1839,6 +1985,9 @@ namespace ServiceBricks.Xunit
             var dto = await CreateBaseReturnResponseAsync(model);
 
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -1922,6 +2071,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2008,6 +2160,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2044,6 +2199,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2080,6 +2238,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2106,6 +2267,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2132,6 +2296,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task PatchAckNoChangeBaseAsync(TDto model)
@@ -2194,6 +2361,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2210,6 +2380,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2226,6 +2399,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2242,6 +2418,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2282,6 +2461,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(modelDto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2322,6 +2504,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(maxDto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -2349,6 +2534,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2375,6 +2563,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task PatchNoChangeBaseAsync(TDto model)
@@ -2437,6 +2628,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2453,6 +2647,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2469,6 +2666,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2485,6 +2685,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(dto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2525,6 +2728,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseAsync(modelDto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2565,6 +2771,9 @@ namespace ServiceBricks.Xunit
 
             // Cleanup
             await DeleteBaseReturnResponseAsync(modelDto);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
@@ -2588,6 +2797,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2615,6 +2827,9 @@ namespace ServiceBricks.Xunit
             }
             else
                 Assert.Fail("");
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         public virtual async Task ValidateBaseAsync(TDto model)
@@ -2668,6 +2883,9 @@ namespace ServiceBricks.Xunit
 
             await ValidateBaseAsync(model);
 
+            // Always call to stop testing
+            await StopTestAsync();
+
         }
 
         [Fact]
@@ -2680,6 +2898,8 @@ namespace ServiceBricks.Xunit
 
             await ValidateBaseReturnResponseAsync(model);
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2691,6 +2911,9 @@ namespace ServiceBricks.Xunit
             var model = TestManager.GetMaximumDataObject();
 
             await ValidateBaseAsync(model);
+
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
         [Fact]
@@ -2703,6 +2926,8 @@ namespace ServiceBricks.Xunit
 
             await ValidateBaseReturnResponseAsync(model);
 
+            // Always call to stop testing
+            await StopTestAsync();
         }
 
 
