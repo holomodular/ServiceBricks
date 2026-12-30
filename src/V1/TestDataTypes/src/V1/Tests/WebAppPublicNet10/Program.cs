@@ -8,8 +8,7 @@ namespace WebApp
     {
         public static async Task Main(string[] args)
         {
-            var build = CreateHostBuilder(args).Build();
-            await build.Services.StartServiceBricksAsync();
+            var build = CreateHostBuilder(args).Build();            
             await build.RunAsync();
         }
 

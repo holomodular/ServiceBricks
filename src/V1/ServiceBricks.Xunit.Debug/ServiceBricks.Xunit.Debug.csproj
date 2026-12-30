@@ -30,7 +30,6 @@
 	  <Compile Include="..\ServiceBricks.Xunit\SystemManager.cs" Link="SystemManager.cs" />
 	  <Compile Include="..\ServiceBricks.Xunit\TestManager.cs" Link="TestManager.cs" />
 	  <Compile Include="..\ServiceBricks.Xunit\TestModule.cs" Link="TestModule.cs" />
-	  <Compile Include="..\ServiceBricks.Xunit\TestStartup.cs" Link="TestStartup.cs" />
 	  <Compile Include="..\ServiceBricks.Xunit\TimezoneServiceTests.cs" Link="TimezoneServiceTests.cs" />
 	  <Compile Include="..\ServiceBricks.Xunit\Usings.cs" Link="Usings.cs" />
 	</ItemGroup>

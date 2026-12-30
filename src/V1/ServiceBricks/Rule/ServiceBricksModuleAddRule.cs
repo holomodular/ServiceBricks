@@ -63,10 +63,15 @@ namespace ServiceBricks
             // Options
             services.AddOptions();
             services.Configure<ApplicationOptions>(configuration.GetSection(ServiceBricksConstants.APPSETTING_APPLICATIONOPTIONS));
-            services.Configure<ApiOptions>(configuration.GetSection(ServiceBricksConstants.APPSETTING_APIOPTIONS));            
+            services.Configure<ApiOptions>(configuration.GetSection(ServiceBricksConstants.APPSETTING_APIOPTIONS));
 
-            // Background task queue for any ordered background processing
-            services.AddSingleton<ITaskQueue, TaskQueue>();
+            // First task is to start system for async providers
+            services.AddScoped<StartServiceBricksAsyncTask.Worker>();
+            TaskQueue taskQueue = new TaskQueue();            
+            StartServiceBricksAsyncTask.QueueWork(taskQueue);
+
+            // Background task queue for any ordered background processing            
+            services.AddSingleton<ITaskQueue>(taskQueue);
             services.AddHostedService<TaskQueueHostedService>();
 
             // Registries

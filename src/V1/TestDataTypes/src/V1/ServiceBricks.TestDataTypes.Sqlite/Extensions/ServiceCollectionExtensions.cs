@@ -26,8 +26,8 @@ namespace ServiceBricks.TestDataTypes.Sqlite
 
             // AI: Add module business rules
             TestDataTypesSqliteModuleAddRule.Register(BusinessRuleRegistry.Instance);
-            ModuleSetStartedRule<TestDataTypesSqliteModule>.Register(BusinessRuleRegistry.Instance);
-            SqliteDatabaseMigrationRule<TestDataTypesModule, TestDataTypesSqliteContext>.Register(BusinessRuleRegistry.Instance);
+            SqliteDatabaseMigrationRule<TestDataTypesSqliteModule, TestDataTypesSqliteContext>.Register(BusinessRuleRegistry.Instance);
+            ModuleSetStartedRule<TestDataTypesSqliteModule>.Register(BusinessRuleRegistry.Instance);            
 
             return services;
         }

@@ -22,11 +22,7 @@ namespace ServiceBricks.Xunit
         }
 
         public virtual async Task StartTestAsync()
-        {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
+        {            
         }
 
         public virtual async Task StopTestAsync()

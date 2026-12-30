@@ -20,10 +20,6 @@ namespace ServiceBricks.Xunit
         public virtual async Task StartTestAsync()
 #pragma warning restore xUnit1013 // Public method should be marked as test
         {
-            // Start ServiceBricks Async
-            if (SystemManager == null || SystemManager.ServiceProvider == null)
-                throw new ArgumentNullException(nameof(SystemManager));
-            await SystemManager.StartServiceBricksAsync(TestContext.Current.CancellationToken);
         }
 
 #pragma warning disable xUnit1013 // Public method should be marked as test

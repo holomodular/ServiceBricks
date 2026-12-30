@@ -244,9 +244,9 @@ webBuilder.UseStartup&lt;StartupSqlServer&gt;();
         </div>
 
         <p class="muted mb-3">
-          To obtain a bearer token for use with Swagger, call the <span class="kbd">AuthenticationApi.AuthenticateUserAsync</span> method.
+          To obtain a bearer token for use with Swagger, call the <span class="kbd">AuthenticationApi.AuthenticateUser</span> method.
           You can also use Postman to POST to:
-          <span class="kbd">https://localhost:7000/api/v1.0/Security/Authentication/AuthenticateUserAsync</span>
+          <span class="kbd">https://localhost:7000/api/v1.0/Security/Authentication/AuthenticateUser</span>
         </p>
 
         <div class="row g-3">
@@ -265,7 +265,7 @@ webBuilder.UseStartup&lt;StartupSqlServer&gt;();
           <div class="col-lg-6">
             <div class="small-label mb-2">Steps</div>
             <ol class="list-tight muted mb-0">
-              <li>Execute <span class="kbd">AuthenticateUserAsync</span> to get a token response.</li>
+              <li>Execute <span class="kbd">AuthenticateUser</span> to get a token response.</li>
               <li>Copy the <span class="kbd">access_token</span> value.</li>
               <li>In Swagger, click <span class="kbd">Authorize</span> (open lock), paste token, and authorize.</li>
               <li>The lock icon closes — you now have Admin access to secured endpoints.</li>

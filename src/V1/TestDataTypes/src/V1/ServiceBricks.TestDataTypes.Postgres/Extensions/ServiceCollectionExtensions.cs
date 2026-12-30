@@ -26,8 +26,8 @@ namespace ServiceBricks.TestDataTypes.Postgres
 
             // AI: Add module business rules
             TestDataTypesPostgresModuleAddRule.Register(BusinessRuleRegistry.Instance);
-            ModuleSetStartedRule<TestDataTypesPostgresModule>.Register(BusinessRuleRegistry.Instance);
-            PostgresDatabaseMigrationRule<TestDataTypesModule, TestDataTypesPostgresContext>.Register(BusinessRuleRegistry.Instance);
+            PostgresDatabaseMigrationRule<TestDataTypesPostgresModule, TestDataTypesPostgresContext>.Register(BusinessRuleRegistry.Instance);
+            ModuleSetStartedRule<TestDataTypesPostgresModule>.Register(BusinessRuleRegistry.Instance);            
 
             return services;
         }

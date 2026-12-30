@@ -102,8 +102,6 @@ namespace ServiceBricks.Xunit
         }
         public virtual async Task StartSystemAsync(Type startupType, CancellationToken cancellationToken = default)
         {           
-            // Start ServiceBricks Async
-            await this.ServiceProvider.StartServiceBricksAsync(cancellationToken);
         }
 
         public virtual void Startup_ConfigureCompleteEvent(IApplicationBuilder app)

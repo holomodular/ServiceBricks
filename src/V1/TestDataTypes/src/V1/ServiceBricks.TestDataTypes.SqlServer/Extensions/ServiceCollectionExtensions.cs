@@ -26,9 +26,9 @@ namespace ServiceBricks.TestDataTypes.SqlServer
 
             // AI: Add module business rules
             TestDataTypesSqlServerModuleAddRule.Register(BusinessRuleRegistry.Instance);
+            SqlServerDatabaseMigrationRule<TestDataTypesSqlServerModule, TestDataTypesSqlServerContext>.Register(BusinessRuleRegistry.Instance);
             ModuleSetStartedRule<TestDataTypesSqlServerModule>.Register(BusinessRuleRegistry.Instance);
-            SqlServerDatabaseMigrationRule<TestDataTypesModule, TestDataTypesSqlServerContext>.Register(BusinessRuleRegistry.Instance);
-
+            
             return services;
         }
     }

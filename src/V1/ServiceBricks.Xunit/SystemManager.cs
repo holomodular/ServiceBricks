@@ -23,11 +23,6 @@ namespace ServiceBricks.Xunit
 
         public IServiceProvider ServiceProvider { get; set; }
 
-        public virtual async Task StartServiceBricksAsync(CancellationToken cancellationToken = default)
-        {
-            // Start ServiceBricks Async
-            await this.ServiceProvider.StartServiceBricksAsync(cancellationToken);
-        }
     }
 
     public class ServiceBricksSystemManager : ISystemManager
@@ -121,13 +116,6 @@ namespace ServiceBricks.Xunit
             testHost.Start();
             CancellationTokenSource = new CancellationTokenSource();
             _signal.Wait(CancellationTokenSource.Token);
-        }
-
-
-        public virtual async Task StartServiceBricksAsync(CancellationToken cancellationToken = default)
-        {
-            // Start ServiceBricks Async
-            await this.ServiceProvider.StartServiceBricksAsync(cancellationToken);
         }
 
         public virtual void Startup_ConfigureCompleteEvent(IApplicationBuilder app)
