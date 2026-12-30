@@ -26,7 +26,11 @@ namespace ServiceBricks.TestDataTypes.Cosmos
 
             // AI: Add module business rules
             TestDataTypesCosmosModuleAddRule.Register(BusinessRuleRegistry.Instance);
-            EntityFrameworkCoreDatabaseEnsureCreatedAsyncRule<TestDataTypesCosmosModule, TestDataTypesCosmosContext>.Register(BusinessRuleRegistry.Instance);
+
+            // AI: Async creation should use parent module, in case of parent module rules
+            EntityFrameworkCoreDatabaseEnsureCreatedAsyncRule<TestDataTypesModule, TestDataTypesCosmosContext>.Register(BusinessRuleRegistry.Instance);
+
+            // AI: Set the module started async
             ModuleSetStartedAsyncRule<TestDataTypesCosmosModule>.Register(BusinessRuleRegistry.Instance);            
 
             return services;

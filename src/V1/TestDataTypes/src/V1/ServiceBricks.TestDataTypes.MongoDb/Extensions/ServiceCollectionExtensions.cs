@@ -24,8 +24,8 @@ namespace ServiceBricks.TestDataTypes.MongoDb
             ModuleRegistry.Instance.Register(TestDataTypesMongoDbModule.Instance);
 
             // AI: Add module business rules
-            TestDataTypesMongoDbModuleAddRule.Register(BusinessRuleRegistry.Instance);
             MongoDbGuidSerializerStandardRule.Register(BusinessRuleRegistry.Instance);
+            TestDataTypesMongoDbModuleAddRule.Register(BusinessRuleRegistry.Instance);
             ModuleSetStartedRule<TestDataTypesMongoDbModule>.Register(BusinessRuleRegistry.Instance);
 
             return services;

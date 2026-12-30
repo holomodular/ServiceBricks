@@ -23,8 +23,7 @@ namespace ServiceBricks
 
             // AI: Add module business rules
             ServiceBricksModuleAddRule.Register(BusinessRuleRegistry.Instance);
-            ServiceBricksModuleAddCompleteRule.Register(BusinessRuleRegistry.Instance);
-            ModuleSetStartedRule<ServiceBricksModule>.Register(BusinessRuleRegistry.Instance);
+            ServiceBricksModuleAddCompleteRule.Register(BusinessRuleRegistry.Instance);            
 
             return services;
         }

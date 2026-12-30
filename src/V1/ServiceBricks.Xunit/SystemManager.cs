@@ -109,13 +109,20 @@ namespace ServiceBricks.Xunit
             //TestServer = new Microsoft.AspNetCore.TestHost.TestServer(webHostBuilder);
             //Configuration =  TestServer.Host.Services.GetService(typeof(IConfiguration));
 
+            // Start test host
             var testHost = hostBuilder.Build();
             TestServer = testHost.GetTestServer();
             ServiceProvider = TestServer.Services;
             Configuration = (IConfiguration)ServiceProvider.GetRequiredService<IConfiguration>();
             testHost.Start();
+
+            // Wait for start sync
             CancellationTokenSource = new CancellationTokenSource();
             _signal.Wait(CancellationTokenSource.Token);
+
+            // Wait for start async - ModuleStartAsync
+            while (!ServiceBricksModule.Instance.Started)
+                System.Threading.Thread.Sleep(10);
         }
 
         public virtual void Startup_ConfigureCompleteEvent(IApplicationBuilder app)

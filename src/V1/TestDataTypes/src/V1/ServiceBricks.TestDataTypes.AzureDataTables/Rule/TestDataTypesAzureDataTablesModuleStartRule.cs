@@ -24,7 +24,7 @@ namespace ServiceBricks.TestDataTypes.AzureDataTables
         public static void Register(IBusinessRuleRegistry registry)
         {
             registry.Register(
-                typeof(ModuleStartEvent<TestDataTypesModule>),
+                typeof(ModuleStartEvent<TestDataTypesAzureDataTablesModule>),
                 typeof(TestDataTypesAzureDataTablesModuleStartRule));
         }
 
@@ -34,7 +34,7 @@ namespace ServiceBricks.TestDataTypes.AzureDataTables
         public static void UnRegister(IBusinessRuleRegistry registry)
         {
             registry.UnRegister(
-                typeof(ModuleStartEvent<TestDataTypesModule>),
+                typeof(ModuleStartEvent<TestDataTypesAzureDataTablesModule>),
                 typeof(TestDataTypesAzureDataTablesModuleStartRule));
         }
 
@@ -53,7 +53,7 @@ namespace ServiceBricks.TestDataTypes.AzureDataTables
                 response.AddMessage(ResponseMessage.CreateError(LocalizationResource.PARAMETER_MISSING, "context"));
                 return response;
             }
-            var e = context.Object as ModuleStartEvent<TestDataTypesModule>;
+            var e = context.Object as ModuleStartEvent<TestDataTypesAzureDataTablesModule>;
             if (e == null || e.DomainObject == null || e.ApplicationBuilder == null)
             {
                 response.AddMessage(ResponseMessage.CreateError(LocalizationResource.PARAMETER_MISSING, "context"));

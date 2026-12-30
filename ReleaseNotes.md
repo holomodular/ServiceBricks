@@ -1,3 +1,7 @@
+# 1.5.0-e
+- Fixes for ServiceBricks ModuleStartAsync
+- Fixes for Xunit test start
+
 # 1.5.0-d
 - New ServiceBricksStartAsyncTask handled by background TaskQueue on start
 - Fixes for ordering ServiceCollectionExtension

@@ -21,7 +21,9 @@ namespace ServiceBricks.TestDataTypes
 
             // AI: Add module business rules
             TestDataTypesModuleAddRule.Register(BusinessRuleRegistry.Instance);
-            ModuleSetStartedRule<TestDataTypesModule>.Register(BusinessRuleRegistry.Instance);
+
+            // AI: Set the module started async
+            ModuleSetStartedAsyncRule<TestDataTypesModule>.Register(BusinessRuleRegistry.Instance);
 
             return services;
         }
