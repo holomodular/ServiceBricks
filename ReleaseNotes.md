@@ -1,3 +1,6 @@
+# 1.5.0-f
+- Fixes to ensure proper start ordering
+
 # 1.5.0-e
 - Fixes for ServiceBricks ModuleStartAsync
 - Fixes for Xunit test start

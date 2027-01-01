@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System.Reflection;
 
 namespace ServiceBricks
@@ -97,6 +98,7 @@ namespace ServiceBricks
             var businessRuleKeys = BusinessRuleRegistry.Instance.GetKeys();
 
             // Initial service scope (nothing added)
+            Response respModuleAdd = new Response();
             using (var serviceScope = services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>().CreateScope())
             {
                 var moduleAddEventTypes = businessRuleKeys.Where(x => x.IsConstructedGenericType && x.GetGenericTypeDefinition() == typeof(ModuleAddEvent<>)).ToList();
@@ -118,7 +120,10 @@ namespace ServiceBricks
                             serviceScope.ServiceProvider,
                             BusinessRuleRegistry.Instance);
 
-                        businessRuleService.ExecuteEvent(moduleAddEvent);
+                        // Execute the module add event
+                        var respEvt = businessRuleService.ExecuteEvent(moduleAddEvent);
+                        if (respEvt.Error)
+                            respModuleAdd.CopyFrom(respEvt);
                     }
                 }
             }
@@ -126,9 +131,20 @@ namespace ServiceBricks
             // Rebuild servicescope (everything added)
             using (var serviceScope = services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>().CreateScope())
             {
+                var loggerFactory = serviceScope.ServiceProvider.GetRequiredService<ILoggerFactory>();
+
+                // Log any previous errors
+                if (respModuleAdd.Error)
+                {                    
+                    var prevLogger = loggerFactory.CreateLogger("ServiceBricksModuleAdd");
+                    if (respModuleAdd.Error)
+                        prevLogger.LogError(respModuleAdd.GetMessage(Environment.NewLine));
+                }
+                var logger = loggerFactory.CreateLogger("ServiceBricksModuleAddComplete");
+
                 var moduleAddCompleteEventTypes = businessRuleKeys.Where(x => x.IsConstructedGenericType && x.GetGenericTypeDefinition() == typeof(ModuleAddCompleteEvent<>)).ToList();
 
-                // AI: Execute ModuleAddComplete Event
+                // AI: Fire ModuleAddComplete event for each module
                 foreach (var module in moduleKeys)
                 {
                     var moduleType = module.GetType();
@@ -142,12 +158,19 @@ namespace ServiceBricks
 
                         // Create business rule service
                         var businessRuleService = serviceScope.ServiceProvider.GetRequiredService<IBusinessRuleService>();
-                        businessRuleService.ExecuteEvent(moduleAddCompleteEvent);
-                    }
-                }
 
-                return services;
+                        // Execute the module addmodulecomplete event
+                        var respAddComplete = businessRuleService.ExecuteEvent(moduleAddCompleteEvent);
+                        if (respAddComplete.Error)
+                            logger.LogError(respAddComplete.GetMessage(Environment.NewLine));
+                    }
+                }                
             }
+
+            // Marked completed
+            ServiceBricksModule.Instance.Completed = true;
+
+            return services;
         }
     }
 }

@@ -18,6 +18,11 @@ namespace ServiceBricks
         /// <returns></returns>
         public static IApplicationBuilder StartServiceBricks(this IApplicationBuilder applicationBuilder)
         {
+
+            // Wait until the system has been completed
+            while (!ServiceBricksModule.Instance.Completed)
+                System.Threading.Thread.Sleep(10);
+
             // Get all modules registered
             var moduleKeys = ModuleRegistry.Instance.GetKeys();
 
@@ -65,6 +70,9 @@ namespace ServiceBricks
                     }
                 }
             }
+
+            // Marked sync started
+            ServiceBricksModule.Instance.SyncStarted = true;
 
             return applicationBuilder;
         }

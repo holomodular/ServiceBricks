@@ -14,6 +14,10 @@ namespace ServiceBricks
         /// <returns></returns>
         public static async Task StartServiceBricksAsync(this IServiceProvider servicepProvider, CancellationToken cancellationToken = default)
         {
+            // Wait until the system has been syncronously started
+            while (!ServiceBricksModule.Instance.SyncStarted)
+                await Task.Delay(10);
+
             // Get all modules registered
             var moduleKeys = ModuleRegistry.Instance.GetKeys();
 
@@ -60,11 +64,10 @@ namespace ServiceBricks
                         }
                     }
                 }
-
-                // Set the system as started
-                ServiceBricksModule.Instance.Started = true;
             }
-        }
 
+            // Set the system as started
+            ServiceBricksModule.Instance.Started = true;
+        }
     }
 }
